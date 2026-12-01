@@ -4939,15 +4939,6 @@ a.pagination-link:hover {
     --christmas-green: #80ae91;
 }
 
-/* Festive topbar separator */
-.christmas-season .topbar::after {
-    background: repeating-linear-gradient(
-        90deg,
-        var(--accent) 0 12px,
-        var(--christmas-green) 12px 24px
-    );
-}
-
 /* Snow overlay */
 .christmas-snow {
     position: fixed;
@@ -5014,5 +5005,193 @@ a.pagination-link:hover {
     }
 }
 
+/* ==========================================
+   PIXEL ART CHRISTMAS GARLAND
+   ========================================== */
+
+.christmas-season .topbar::after {
+    bottom: -28px;
+    height: 28px;
+    width: 70%;
+
+    background-color: transparent;
+
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            var(--accent) 0 12px,
+            var(--christmas-green) 12px 24px
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24' viewBox='0 0 96 24' shape-rendering='crispEdges'%3E%3Cpath d='M0 1H96' stroke='%2365836b' stroke-width='2'/%3E%3Cpath d='M12 2V7M36 2V10M60 2V7M84 2V10' stroke='%2365836b' stroke-width='2'/%3E%3Cpath d='M9 7H15V9H17V15H15V17H13V19H11V17H9V15H7V9H9Z' fill='%23a83232'/%3E%3Cpath d='M33 10H39V12H41V18H39V20H37V22H35V20H33V18H31V12H33Z' fill='%23b08a28'/%3E%3Cpath d='M57 7H63V9H65V15H63V17H61V19H59V17H57V15H55V9H57Z' fill='%23306b45'/%3E%3Cpath d='M81 10H87V12H89V18H87V20H85V22H83V20H81V18H79V12H81Z' fill='%23365f91'/%3E%3C/svg%3E");
+
+    background-size:
+        100% 4px,
+        96px 24px;
+    
+    background-repeat:
+        no-repeat,
+        round no-repeat;
+    
+    background-position:
+        center top,
+        center bottom;
+
+    pointer-events: none;
+
+    image-rendering: pixelated;
+
+    animation: christmas-garland-glow
+        3s ease-in-out infinite alternate;
+}
+
+@keyframes christmas-garland-glow {
+    from {
+        filter: brightness(0.9);
+    }
+
+    to {
+        filter: brightness(1.2);
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .christmas-season .topbar::after {
+        width: 90%;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .christmas-season .topbar::after {
+        animation: none;
+    }
+}
+
+/* ==========================================
+   CHRISTMAS — SNOW ACCUMULATION ON CARDS
+   ========================================== */
+
+:root.christmas-season {
+    --snow-cap: #a8c6da;
+}
+
+:root.christmas-season[data-theme="dark"] {
+    --snow-cap: #e1edf5;
+}
+
+.christmas-season .doc-card {
+    position: relative;
+}
+
+.christmas-season .doc-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 12px;
+
+    background: var(--snow-cap);
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 65%,
+        89% 65%,
+        89% 40%,
+        75% 40%,
+        75% 100%,
+        63% 100%,
+        63% 65%,
+        51% 65%,
+        51% 35%,
+        40% 35%,
+        40% 75%,
+        29% 75%,
+        29% 40%,
+        18% 40%,
+        18% 100%,
+        9% 100%,
+        9% 60%,
+        0 60%
+    );
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Snow accumulation variants */
+
+.christmas-season .doc-card:nth-child(3n + 1)::before {
+    height: 9px;
+}
+
+.christmas-season .doc-card:nth-child(3n + 2)::before {
+    height: 12px;
+    transform: scaleX(-1);
+}
+
+.christmas-season .doc-card:nth-child(3n)::before {
+    height: 15px;
+}
+
+/* ==========================================
+   CHRISTMAS — FALLING SANTA HATS
+   ========================================== */
+
+.christmas-flake.christmas-hat {
+    top: -32px;
+
+    background: transparent;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23292521' d='M1 11H2V7H4V4H7V2H12V3H15V8H11V7H10V11H12V15H1Z'/%3E%3Cpath fill='%23a83232' d='M3 11V7H5V5H8V3H11V4H13V6H10V8H9V11Z'/%3E%3Cpath fill='%23e1edf5' d='M2 12H11V14H2ZM12 4H15V7H12Z'/%3E%3C/svg%3E");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+    clip-path: none;
+
+    animation-name: christmas-hat-fall;
+}
+
+@keyframes christmas-hat-fall {
+    0% {
+        opacity: var(--flake-opacity);
+        transform: translate3d(0, 0, 0) rotate(-25deg);
+    }
+
+    40% {
+        opacity: var(--flake-opacity);
+        transform: translate3d(
+            var(--flake-drift),
+            calc(100vh + 64px),
+            0
+        ) rotate(25deg);
+    }
+
+    41%, 100% {
+        opacity: 0;
+        transform: translate3d(
+            var(--flake-drift),
+            calc(100vh + 64px),
+            0
+        ) rotate(25deg);
+    }
+}
+
+/* Only one Santa hat on mobile */
+@media (max-width: 600px) {
+    .christmas-flake.christmas-hat {
+        display: block;
+    }
+
+    .christmas-flake.christmas-hat:last-child {
+        display: none;
+    }
+}
 
 

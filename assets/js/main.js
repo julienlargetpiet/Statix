@@ -1502,13 +1502,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 now.getDate() <= 26;
 
             root.classList.toggle("christmas-season", active);
-
+            
+            const isArticle = window.location.pathname.startsWith("/articles/");
+            const snowActive = active && !isArticle;
+            
             const existing = document.getElementById("christmas-snow");
-
-            if (!active) {
+            
+            if (!snowActive) {
                 existing?.remove();
-
+            
             } else if (!existing) {
+
                 const snow = document.createElement("div");
 
                 snow.id = "christmas-snow";
@@ -1533,6 +1537,25 @@ document.addEventListener("DOMContentLoaded", () => {
                     flake.style.setProperty("--flake-drift", `${random(-45, 45)}px`);
 
                     snow.appendChild(flake);
+                }
+
+                // Generate rare falling Santa hats
+                for (let i = 0; i < 5; i++) {
+                    const hat = document.createElement("span");
+                
+                    hat.className = "christmas-flake christmas-hat";
+                
+                    const size = random(18, 26);
+                    const duration = random(55, 85);
+                
+                    hat.style.setProperty("--flake-x", `${random(0, 100)}%`);
+                    hat.style.setProperty("--flake-size", `${Math.round(size)}px`);
+                    hat.style.setProperty("--flake-opacity", random(0.75, 0.95));
+                    hat.style.setProperty("--flake-duration", `${duration}s`);
+                    hat.style.setProperty("--flake-delay", `${-random(0, duration)}s`);
+                    hat.style.setProperty("--flake-drift", `${random(-60, 60)}px`);
+                
+                    snow.appendChild(hat);
                 }
 
                 document.body.appendChild(snow);
