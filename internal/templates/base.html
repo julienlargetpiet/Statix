@@ -5,12 +5,19 @@
 
 
         <script>
-          (function () {
-            const theme = localStorage.getItem("theme");
-            if (theme) {
-              document.documentElement.dataset.theme = theme;
-            }
-          })();
+
+            (function () {
+                  let theme = localStorage.getItem("theme");
+
+                  if (theme !== "light" && theme !== "dark") {
+                      theme = matchMedia("(prefers-color-scheme: dark)").matches
+                          ? "dark"
+                          : "light";
+                  }
+
+                  document.documentElement.dataset.theme = theme;
+              })();
+
         </script>
 
         <meta charset="utf-8" />
