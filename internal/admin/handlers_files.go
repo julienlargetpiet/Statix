@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
-	"mime/multipart"
+
+	"blog/internal/render"
 )
 
 const (
@@ -40,7 +42,7 @@ func (s *Server) handleFiles(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if err := tmpl.ExecuteTemplate(w, "base", struct {
+		if err := render.ExecuteTemplate(w, tmpl, "base", struct {
 			Files []UploadedFile
 		}{
 			Files: files,
@@ -75,12 +77,12 @@ func (s *Server) handleFiles(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-        if r.Header.Get("X-Statix-Token") != "" {
-        	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-        	w.WriteHeader(http.StatusOK)
-        	w.Write([]byte("file uploaded\n"))
-        	return
-        }
+		if r.Header.Get("X-Statix-Token") != "" {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte("file uploaded\n"))
+			return
+		}
 
 		http.Redirect(w, r, "/admin/files", http.StatusSeeOther)
 
@@ -273,12 +275,12 @@ func (s *Server) handleDeleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    if r.Header.Get("X-Statix-Token") != "" {
-    	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-    	w.WriteHeader(http.StatusOK)
-    	w.Write([]byte("file deleted\n"))
-    	return
-    }
+	if r.Header.Get("X-Statix-Token") != "" {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("file deleted\n"))
+		return
+	}
 
 	http.Redirect(w, r, "/admin/files", http.StatusSeeOther)
 }

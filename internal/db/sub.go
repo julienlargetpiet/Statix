@@ -2,16 +2,15 @@ package db
 
 import (
 	"database/sql"
-    "errors"
+	"errors"
 
 	"blog/internal/model"
-    "blog/internal/utils"
+	"blog/internal/utils"
 )
 
 type SubjectRepo struct {
 	DB *sql.DB
 }
-
 
 func (r *SubjectRepo) Delete(id int64) error {
 	_, err := r.DB.Exec(
@@ -101,9 +100,9 @@ func (r *SubjectRepo) ExistsByName(name string, id int64) (bool, error) {
 	`, utils.Slugify(name), id).Scan(&exists)
 
 	if err != nil {
-        if (errors.Is(err, sql.ErrNoRows)) {
-    	    return false, nil
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
 		return false, err
 	}
 
@@ -121,9 +120,9 @@ func (r *SubjectRepo) ExistsByNameRaw(name string) (bool, error) {
 	`, utils.Slugify(name)).Scan(&exists)
 
 	if err != nil {
-        if (errors.Is(err, sql.ErrNoRows)) {
-    	    return false, nil
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
 		return false, err
 	}
 
@@ -205,5 +204,3 @@ func (r *SubjectRepo) GetIDBySlug(slug string) (int64, error) {
 
 	return id, nil
 }
-
-

@@ -1,20 +1,21 @@
 package generator
 
 import (
+	"encoding/xml"
+	"fmt"
+	"html"
 	"html/template"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
-    "strings"
-    "regexp"
-    "html"
-    "encoding/xml"
-    "time"
-    "fmt"
+	"strings"
+	"time"
 
 	"blog/internal/model"
 	//"blog/internal/utils"
-    "blog/internal/db"
+	"blog/internal/db"
+	"blog/internal/render"
 )
 
 var defaultSubject = model.Subject{
@@ -23,42 +24,42 @@ var defaultSubject = model.Subject{
 }
 
 func writeFileAtomic(filename string, write func(f *os.File) error) error {
-    dir := filepath.Dir(filename)
+	dir := filepath.Dir(filename)
 
-    tmp, err := os.CreateTemp(dir, filepath.Base(filename)+".tmp-*")
-    if err != nil {
-        return err
-    }
+	tmp, err := os.CreateTemp(dir, filepath.Base(filename)+".tmp-*")
+	if err != nil {
+		return err
+	}
 
-    tmpName := tmp.Name()
+	tmpName := tmp.Name()
 
-    defer func() {
-        if tmp != nil {
-            tmp.Close()
-            os.Remove(tmpName)
-        }
-    }()
+	defer func() {
+		if tmp != nil {
+			tmp.Close()
+			os.Remove(tmpName)
+		}
+	}()
 
-    if err := write(tmp); err != nil {
-        return err
-    }
+	if err := write(tmp); err != nil {
+		return err
+	}
 
-    if err := tmp.Sync(); err != nil {
-        return err
-    }
+	if err := tmp.Sync(); err != nil {
+		return err
+	}
 
-    // 🔥 set correct permissions BEFORE rename
-    if err := tmp.Chmod(0644); err != nil {
-        return err
-    }
+	// 🔥 set correct permissions BEFORE rename
+	if err := tmp.Chmod(0644); err != nil {
+		return err
+	}
 
-    if err := tmp.Close(); err != nil {
-        return err
-    }
+	if err := tmp.Close(); err != nil {
+		return err
+	}
 
-    tmp = nil
+	tmp = nil
 
-    return os.Rename(tmpName, filename)
+	return os.Rename(tmpName, filename)
 }
 
 func (g *Generator) BuildSubjectMap() map[int64]model.Subject {
@@ -74,25 +75,25 @@ func (g *Generator) BuildArticleViews() []model.ArticleView {
 
 	views := make([]model.ArticleView, 0, len(g.Articles))
 
-    for i := range g.Articles {
-        a := &g.Articles[i]
-    
-        subject, ok := subjectMap[a.SubjectId]
-        if !ok {
-            panic(fmt.Sprintf("subject %d not found", a.SubjectId))
-        }
-    
-        views = append(views, model.ArticleView{
-            ID:        a.ID,
-            Title:     a.Title,
-            TitleURL:  a.TitleURL,
-            SubjectId: a.SubjectId,
-            Slug:      subject.Slug,
-            IsPublic:  a.IsPublic,
-            HTML:      template.HTML(a.HTML),
-            CreatedAt: a.CreatedAt,
-        })
-    }
+	for i := range g.Articles {
+		a := &g.Articles[i]
+
+		subject, ok := subjectMap[a.SubjectId]
+		if !ok {
+			panic(fmt.Sprintf("subject %d not found", a.SubjectId))
+		}
+
+		views = append(views, model.ArticleView{
+			ID:        a.ID,
+			Title:     a.Title,
+			TitleURL:  a.TitleURL,
+			SubjectId: a.SubjectId,
+			Slug:      subject.Slug,
+			IsPublic:  a.IsPublic,
+			HTML:      template.HTML(a.HTML),
+			CreatedAt: a.CreatedAt,
+		})
+	}
 
 	return views
 }
@@ -102,29 +103,29 @@ func (g *Generator) BuildArticleViewsForSubject(subject_id int64) []model.Articl
 
 	views := make([]model.ArticleView, 0, len(g.Articles))
 
-    for i := range g.Articles {
-        a := &g.Articles[i]
-   
-        if a.SubjectId != subject_id {
-            continue
-        }
+	for i := range g.Articles {
+		a := &g.Articles[i]
 
-        subject, ok := subjectMap[a.SubjectId]
-        if !ok {
-            panic(fmt.Sprintf("subject %d not found", a.SubjectId))
-        }
-    
-        views = append(views, model.ArticleView{
-            ID:        a.ID,
-            Title:     a.Title,
-            TitleURL:  a.TitleURL,
-            SubjectId: a.SubjectId,
-            Slug:      subject.Slug,
-            IsPublic:  a.IsPublic,
-            HTML:      template.HTML(a.HTML),
-            CreatedAt: a.CreatedAt,
-        })
-    }
+		if a.SubjectId != subject_id {
+			continue
+		}
+
+		subject, ok := subjectMap[a.SubjectId]
+		if !ok {
+			panic(fmt.Sprintf("subject %d not found", a.SubjectId))
+		}
+
+		views = append(views, model.ArticleView{
+			ID:        a.ID,
+			Title:     a.Title,
+			TitleURL:  a.TitleURL,
+			SubjectId: a.SubjectId,
+			Slug:      subject.Slug,
+			IsPublic:  a.IsPublic,
+			HTML:      template.HTML(a.HTML),
+			CreatedAt: a.CreatedAt,
+		})
+	}
 
 	return views
 }
@@ -166,17 +167,17 @@ func excerpt(htmlContent string, words int) string {
 //}
 
 type Generator struct {
-    AuthorContent template.HTML
-    ArticleRepo   db.ArticleRepo
-    SubjectRepo   db.SubjectRepo
+	AuthorContent template.HTML
+	ArticleRepo   db.ArticleRepo
+	SubjectRepo   db.SubjectRepo
 	Articles      []model.Article
-    Subjects      []model.Subject
+	Subjects      []model.Subject
 	OutDir        string
 }
 
 type IndexView struct {
-	Articles []model.ArticleView
-	Subjects []model.Subject
+	Articles      []model.ArticleView
+	Subjects      []model.Subject
 	ActiveSubject string
 }
 
@@ -193,18 +194,18 @@ func (g *Generator) Build() error {
 		return err
 	}
 
-    data, err := os.ReadFile("internal/templates/404.html")
-    if err != nil {
-        return err
-    }
-    
-    if err := os.WriteFile(filepath.Join(g.OutDir, "404.html"), data, 0o644); err != nil {
-        return err
-    }
+	data, err := os.ReadFile("internal/templates/404.html")
+	if err != nil {
+		return err
+	}
 
-    sort.Slice(g.Articles, func(i, j int) bool {
-    	return g.Articles[i].ID > g.Articles[j].ID
-    })
+	if err := os.WriteFile(filepath.Join(g.OutDir, "404.html"), data, 0o644); err != nil {
+		return err
+	}
+
+	sort.Slice(g.Articles, func(i, j int) bool {
+		return g.Articles[i].ID > g.Articles[j].ID
+	})
 
 	if err := g.buildIndex(); err != nil {
 		return err
@@ -217,24 +218,24 @@ func (g *Generator) Build() error {
 	return g.buildArticles()
 }
 
-func (g *Generator) LocalizedBuild(title string, 
-                                   subject_id int64,
-                                   is_deletion bool) error {
+func (g *Generator) LocalizedBuild(title string,
+	subject_id int64,
+	is_deletion bool) error {
 
-    //title_url := utils.Slugify(title)
+	//title_url := utils.Slugify(title)
 
-    //if is_deletion {
-    //    os.Remove("/dist/articles/" + title_url + ".html")
-    //}
+	//if is_deletion {
+	//    os.Remove("/dist/articles/" + title_url + ".html")
+	//}
 
-    subject_slug, err := g.SubjectRepo.GetSlugByID(subject_id)
-    if err != nil {
-        return err
-    }
+	subject_slug, err := g.SubjectRepo.GetSlugByID(subject_id)
+	if err != nil {
+		return err
+	}
 
-    sort.Slice(g.Articles, func(i, j int) bool {
-    	return g.Articles[i].ID > g.Articles[j].ID
-    })
+	sort.Slice(g.Articles, func(i, j int) bool {
+		return g.Articles[i].ID > g.Articles[j].ID
+	})
 
 	if err := g.buildIndex(); err != nil {
 		return err
@@ -244,45 +245,45 @@ func (g *Generator) LocalizedBuild(title string,
 		return err
 	}
 
-    if !is_deletion {
-    
-        titleURL, err := g.ArticleRepo.GetTitleURLByTitle(title)
-        if err != nil {
-            return err
-        }
-    
-        return g.buildArticle(titleURL, subject_slug)
-    }
+	if !is_deletion {
 
-    return nil
+		titleURL, err := g.ArticleRepo.GetTitleURLByTitle(title)
+		if err != nil {
+			return err
+		}
+
+		return g.buildArticle(titleURL, subject_slug)
+	}
+
+	return nil
 
 }
 
-func (g* Generator) SubjectEventBuild() error {
-	
-    if err := g.buildIndex(); err != nil {
+func (g *Generator) SubjectEventBuild() error {
+
+	if err := g.buildIndex(); err != nil {
 		return err
 	}
 
-    return nil
+	return nil
 
 }
 
-func (g* Generator) SubjectEditBuild(subject_id int64) error {
-	
-    if err := g.buildIndex(); err != nil {
+func (g *Generator) SubjectEditBuild(subject_id int64) error {
+
+	if err := g.buildIndex(); err != nil {
 		return err
 	}
 
-    if err := g.buildArticlesForSubject(subject_id); err != nil {
+	if err := g.buildArticlesForSubject(subject_id); err != nil {
 		return err
-	} 
+	}
 
-    if err := g.buildSubjects(); err != nil {
+	if err := g.buildSubjects(); err != nil {
 		return err
-	} 
+	}
 
-    return nil
+	return nil
 
 }
 
@@ -299,33 +300,33 @@ func (g *Generator) buildArticlesForSubject(subject_id int64) error {
 
 	for _, view := range views {
 
-        //var cur_URL string
+		//var cur_URL string
 
-        //if !view.IsPublic {
+		//if !view.IsPublic {
 
-        //    b := make([]byte, 32)
+		//    b := make([]byte, 32)
 
-        //    if _, err := rand.Read(b); err != nil {
-        //        return err
-        //    }
+		//    if _, err := rand.Read(b); err != nil {
+		//        return err
+		//    }
 
-        //    cur_URL = hex.EncodeToString(b) + ".html"
+		//    cur_URL = hex.EncodeToString(b) + ".html"
 
-        //} else {
-        //    cur_URL = view.TitleURL + ".html"
-        //}
+		//} else {
+		//    cur_URL = view.TitleURL + ".html"
+		//}
 
 		filename := filepath.Join(
 			g.OutDir,
 			"articles",
-			view.TitleURL + ".html",
+			view.TitleURL+".html",
 		)
 
-        if err := writeFileAtomic(filename, func(f *os.File) error {
-            return tmpl.ExecuteTemplate(f, "base_article", view)
-        }); err != nil {
-            return err
-        }
+		if err := writeFileAtomic(filename, func(f *os.File) error {
+			return render.ExecuteTemplate(f, tmpl, "base_article", view)
+		}); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -344,33 +345,33 @@ func (g *Generator) buildArticles() error {
 
 	for _, view := range views {
 
-        //var cur_URL string
+		//var cur_URL string
 
-        //if !view.IsPublic {
+		//if !view.IsPublic {
 
-        //    b := make([]byte, 32)
+		//    b := make([]byte, 32)
 
-        //    if _, err := rand.Read(b); err != nil {
-        //        return err
-        //    }
+		//    if _, err := rand.Read(b); err != nil {
+		//        return err
+		//    }
 
-        //    cur_URL = hex.EncodeToString(b) + ".html"
+		//    cur_URL = hex.EncodeToString(b) + ".html"
 
-        //} else {
-        //    cur_URL = view.TitleURL + ".html"
-        //}
+		//} else {
+		//    cur_URL = view.TitleURL + ".html"
+		//}
 
 		filename := filepath.Join(
 			g.OutDir,
 			"articles",
-			view.TitleURL + ".html",
+			view.TitleURL+".html",
 		)
 
-        if err := writeFileAtomic(filename, func(f *os.File) error {
-            return tmpl.ExecuteTemplate(f, "base_article", view)
-        }); err != nil {
-            return err
-        }
+		if err := writeFileAtomic(filename, func(f *os.File) error {
+			return render.ExecuteTemplate(f, tmpl, "base_article", view)
+		}); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -385,48 +386,48 @@ func (g *Generator) buildArticle(title_url, slug_val string) error {
 		return err
 	}
 
-    article, err := g.ArticleRepo.GetByTitleURL(title_url)
+	article, err := g.ArticleRepo.GetByTitleURL(title_url)
 
-    if err != nil {
-        return err
-    }
+	if err != nil {
+		return err
+	}
 
 	view := model.ArticleView{
-            ID:        article.ID,
-            Title:     article.Title,
-            TitleURL:  article.TitleURL,
-            SubjectId: article.SubjectId,
-            Slug:      slug_val,
-            IsPublic:  article.IsPublic,
-            HTML:      template.HTML(article.HTML),
-            CreatedAt: article.CreatedAt,
-        }
+		ID:        article.ID,
+		Title:     article.Title,
+		TitleURL:  article.TitleURL,
+		SubjectId: article.SubjectId,
+		Slug:      slug_val,
+		IsPublic:  article.IsPublic,
+		HTML:      template.HTML(article.HTML),
+		CreatedAt: article.CreatedAt,
+	}
 
-    //var cur_URL string
+	//var cur_URL string
 
-    //if !view.IsPublic {
+	//if !view.IsPublic {
 
-    //    b := make([]byte, 32)
+	//    b := make([]byte, 32)
 
-    //    if _, err := rand.Read(b); err != nil {
-    //        return err
-    //    }
+	//    if _, err := rand.Read(b); err != nil {
+	//        return err
+	//    }
 
-    //    cur_URL = hex.EncodeToString(b) + ".html"
+	//    cur_URL = hex.EncodeToString(b) + ".html"
 
-    //} else {
-    //    cur_URL = view.TitleURL + ".html"
-    //}
+	//} else {
+	//    cur_URL = view.TitleURL + ".html"
+	//}
 
 	filename := filepath.Join(
 		g.OutDir,
 		"articles",
-		view.TitleURL + ".html",
+		view.TitleURL+".html",
 	)
 
-    return writeFileAtomic(filename, func(f *os.File) error {
-        return tmpl.ExecuteTemplate(f, "base_article", view)
-    })
+	return writeFileAtomic(filename, func(f *os.File) error {
+		return render.ExecuteTemplate(f, tmpl, "base_article", view)
+	})
 }
 
 func (g *Generator) buildIndex() error {
@@ -448,23 +449,23 @@ func (g *Generator) buildIndex() error {
 		return err
 	}
 
-    views := g.BuildArticleViews()
-    
-    sort.Slice(views, func(i, j int) bool {
-    	return views[i].ID > views[j].ID
-    })
-    
-    page := IndexView{
-    	Articles:      views,
-    	Subjects:      g.Subjects,
-    	ActiveSubject: "",
-    }
+	views := g.BuildArticleViews()
+
+	sort.Slice(views, func(i, j int) bool {
+		return views[i].ID > views[j].ID
+	})
+
+	page := IndexView{
+		Articles:      views,
+		Subjects:      g.Subjects,
+		ActiveSubject: "",
+	}
 
 	filename := filepath.Join(g.OutDir, "index.html")
 
-    return writeFileAtomic(filename, func(f *os.File) error {
-        return tmpl.ExecuteTemplate(f, "base", page)
-    })
+	return writeFileAtomic(filename, func(f *os.File) error {
+		return render.ExecuteTemplate(f, tmpl, "base", page)
+	})
 
 }
 
@@ -486,9 +487,9 @@ func (g *Generator) BuildAuthor() error {
 		Content: g.AuthorContent,
 	}
 
-    return writeFileAtomic(filename, func(f *os.File) error {
-        return tmpl.ExecuteTemplate(f, "base", data)
-    })
+	return writeFileAtomic(filename, func(f *os.File) error {
+		return render.ExecuteTemplate(f, tmpl, "base", data)
+	})
 
 }
 
@@ -535,11 +536,11 @@ func (g *Generator) buildSubjects() error {
 			subject.Slug+".html",
 		)
 
-        if err := writeFileAtomic(filename, func(f *os.File) error {
-            return tmpl.ExecuteTemplate(f, "base", page)
-        }); err != nil {
-            return err
-        }
+		if err := writeFileAtomic(filename, func(f *os.File) error {
+			return render.ExecuteTemplate(f, tmpl, "base", page)
+		}); err != nil {
+			return err
+		}
 
 	}
 
@@ -573,10 +574,10 @@ func (g *Generator) buildSubject(subject_id int64) error {
 		grouped[v.SubjectId] = append(grouped[v.SubjectId], v)
 	}
 
-    subject, err := g.SubjectRepo.GetByID(subject_id)
-    if err != nil {
-        return err
-    }
+	subject, err := g.SubjectRepo.GetByID(subject_id)
+	if err != nil {
+		return err
+	}
 
 	filtered := grouped[subject.Id]
 
@@ -592,147 +593,147 @@ func (g *Generator) buildSubject(subject_id int64) error {
 		subject.Slug+".html",
 	)
 
-    return writeFileAtomic(filename, func(f *os.File) error {
-        return tmpl.ExecuteTemplate(f, "base", page)
-    })
+	return writeFileAtomic(filename, func(f *os.File) error {
+		return render.ExecuteTemplate(f, tmpl, "base", page)
+	})
 }
 
 func (g *Generator) BuildSitemap() error {
-    type URL struct {
-        Loc     string `xml:"loc"`
-        LastMod string `xml:"lastmod,omitempty"`
-    }
+	type URL struct {
+		Loc     string `xml:"loc"`
+		LastMod string `xml:"lastmod,omitempty"`
+	}
 
-    type URLSet struct {
-        XMLName xml.Name `xml:"urlset"`
-        Xmlns   string   `xml:"xmlns,attr"`
-        URLs    []URL    `xml:"url"`
-    }
+	type URLSet struct {
+		XMLName xml.Name `xml:"urlset"`
+		Xmlns   string   `xml:"xmlns,attr"`
+		URLs    []URL    `xml:"url"`
+	}
 
-    base := "https://julienlargetpiet.tech"
+	base := "https://julienlargetpiet.tech"
 
-    urls := []URL{
-        {
-            Loc:     base + "/",
-            LastMod: time.Now().Format("2006-01-02"),
-        },
-    }
+	urls := []URL{
+		{
+			Loc:     base + "/",
+			LastMod: time.Now().Format("2006-01-02"),
+		},
+	}
 
-    for _, a := range g.Articles {
-    
-        // Exclude private articles from the sitemap.
-        if !a.IsPublic {
-            continue
-        }
-    
-        urls = append(urls, URL{
-            Loc:     fmt.Sprintf("%s/articles/%s.html", base, a.TitleURL),
-            LastMod: a.CreatedAt.Format("2006-01-02"),
-        })
-    }
+	for _, a := range g.Articles {
 
-    for _, s := range g.Subjects {
-    	urls = append(urls, URL{
-    		Loc: fmt.Sprintf("%s/sub/%s.html", base, s.Slug),
-    		LastMod: time.Now().Format("2006-01-02"),
-    	})
-    }
+		// Exclude private articles from the sitemap.
+		if !a.IsPublic {
+			continue
+		}
 
-    urls = append(urls, URL{
-    	Loc: fmt.Sprintf("%s/author.html", base),
-    	LastMod: time.Now().Format("2006-01-02"),
-    })
+		urls = append(urls, URL{
+			Loc:     fmt.Sprintf("%s/articles/%s.html", base, a.TitleURL),
+			LastMod: a.CreatedAt.Format("2006-01-02"),
+		})
+	}
 
-    sitemap := URLSet{
-        Xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9",
-        URLs:  urls,
-    }
+	for _, s := range g.Subjects {
+		urls = append(urls, URL{
+			Loc:     fmt.Sprintf("%s/sub/%s.html", base, s.Slug),
+			LastMod: time.Now().Format("2006-01-02"),
+		})
+	}
 
-    data, err := xml.MarshalIndent(sitemap, "", "  ")
-    if err != nil {
-        return err
-    }
+	urls = append(urls, URL{
+		Loc:     fmt.Sprintf("%s/author.html", base),
+		LastMod: time.Now().Format("2006-01-02"),
+	})
 
-    data = append([]byte(xml.Header), data...)
+	sitemap := URLSet{
+		Xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9",
+		URLs:  urls,
+	}
 
-    filename := filepath.Join(g.OutDir, "sitemap.xml")
+	data, err := xml.MarshalIndent(sitemap, "", "  ")
+	if err != nil {
+		return err
+	}
 
-    return writeFileAtomic(filename, func(f *os.File) error {
-        _, err := f.Write(data)
-        return err
-    })
+	data = append([]byte(xml.Header), data...)
+
+	filename := filepath.Join(g.OutDir, "sitemap.xml")
+
+	return writeFileAtomic(filename, func(f *os.File) error {
+		_, err := f.Write(data)
+		return err
+	})
 
 }
 
 func (g *Generator) BuildRSS() error {
-    type Item struct {
-        Title       string `xml:"title"`
-        Link        string `xml:"link"`
-        GUID        string `xml:"guid"`
-        PubDate     string `xml:"pubDate"`
-        Description string `xml:"description"`
-    }
+	type Item struct {
+		Title       string `xml:"title"`
+		Link        string `xml:"link"`
+		GUID        string `xml:"guid"`
+		PubDate     string `xml:"pubDate"`
+		Description string `xml:"description"`
+	}
 
-    type Channel struct {
-        Title         string `xml:"title"`
-        Link          string `xml:"link"`
-        Description   string `xml:"description"`
-        LastBuildDate string `xml:"lastBuildDate"`
-        Items         []Item `xml:"item"`
-    }
+	type Channel struct {
+		Title         string `xml:"title"`
+		Link          string `xml:"link"`
+		Description   string `xml:"description"`
+		LastBuildDate string `xml:"lastBuildDate"`
+		Items         []Item `xml:"item"`
+	}
 
-    type RSS struct {
-        XMLName xml.Name `xml:"rss"`
-        Version string   `xml:"version,attr"`
-        Channel Channel  `xml:"channel"`
-    }
+	type RSS struct {
+		XMLName xml.Name `xml:"rss"`
+		Version string   `xml:"version,attr"`
+		Channel Channel  `xml:"channel"`
+	}
 
-    const base = "https://julienlargetpiet.tech"
+	const base = "https://julienlargetpiet.tech"
 
-    items := make([]Item, 0, len(g.Articles))
+	items := make([]Item, 0, len(g.Articles))
 
-    for _, a := range g.Articles {
+	for _, a := range g.Articles {
 
-        var link string
+		var link string
 
-        if !a.IsPublic {
-            link = fmt.Sprintf("%s/assets/common_files/support.html", base)
-        } else {
-            link = fmt.Sprintf("%s/articles/%s.html", base, a.TitleURL)
-        }
+		if !a.IsPublic {
+			link = fmt.Sprintf("%s/assets/common_files/support.html", base)
+		} else {
+			link = fmt.Sprintf("%s/articles/%s.html", base, a.TitleURL)
+		}
 
-        items = append(items, Item{
-            Title:   a.Title,
-            Link:    link,
-            GUID:    link,
-            PubDate: a.CreatedAt.Format(time.RFC1123Z),
-            Description: "New article published",
-        })
-    }
+		items = append(items, Item{
+			Title:       a.Title,
+			Link:        link,
+			GUID:        link,
+			PubDate:     a.CreatedAt.Format(time.RFC1123Z),
+			Description: "New article published",
+		})
+	}
 
-    rss := RSS{
-        Version: "2.0",
-        Channel: Channel{
-            Title:         "Julien Larget-Piet Updates",
-            Link:          base,
-            Description:   "Article publication notifications.",
-            LastBuildDate: time.Now().Format(time.RFC1123Z),
-            Items:         items,
-        },
-    }
+	rss := RSS{
+		Version: "2.0",
+		Channel: Channel{
+			Title:         "Julien Larget-Piet Updates",
+			Link:          base,
+			Description:   "Article publication notifications.",
+			LastBuildDate: time.Now().Format(time.RFC1123Z),
+			Items:         items,
+		},
+	}
 
-    data, err := xml.MarshalIndent(rss, "", "  ")
-    if err != nil {
-        return err
-    }
+	data, err := xml.MarshalIndent(rss, "", "  ")
+	if err != nil {
+		return err
+	}
 
-    data = append([]byte(xml.Header), data...)
+	data = append([]byte(xml.Header), data...)
 
-    filename := filepath.Join(g.OutDir, "rss.xml")
-    return writeFileAtomic(filename, func(f *os.File) error {
-    	_, err := f.Write(data)
-    	return err
-    })
+	filename := filepath.Join(g.OutDir, "rss.xml")
+	return writeFileAtomic(filename, func(f *os.File) error {
+		_, err := f.Write(data)
+		return err
+	})
 }
 
 func (g *Generator) BuildLLMS() error {
@@ -757,13 +758,13 @@ func (g *Generator) BuildLLMS() error {
 
 	for _, a := range g.Articles {
 
-        var link string
+		var link string
 
 		if !a.IsPublic {
 			link = fmt.Sprintf("%s/assets/common_files/support.html", base)
 		} else {
-		    link = fmt.Sprintf("%s/articles/%s.html", base, a.TitleURL)
-        }
+			link = fmt.Sprintf("%s/articles/%s.html", base, a.TitleURL)
+		}
 
 		fmt.Fprintf(&b, "- [%s](%s)", a.Title, link)
 		b.WriteByte('\n')
@@ -771,19 +772,9 @@ func (g *Generator) BuildLLMS() error {
 
 	data := []byte(b.String())
 
-    return writeFileAtomic("dist/llms.txt", func(f *os.File) error {
-        _, err := f.Write(data)
-        return err
-    })
+	return writeFileAtomic("dist/llms.txt", func(f *os.File) error {
+		_, err := f.Write(data)
+		return err
+	})
 
 }
-
-
-
-
-
-
-
-
-
-

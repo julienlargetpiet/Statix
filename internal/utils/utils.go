@@ -1,8 +1,8 @@
 package utils
 
 import (
-    "strings"
-    "regexp"
+	"regexp"
+	"strings"
 )
 
 func Slugify(s string) string {

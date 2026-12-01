@@ -1,9 +1,7 @@
 package model
 
 type Subject struct {
-	Title     string
-    Slug      string
-    Id        int64
+	Title string
+	Slug  string
+	Id    int64
 }
-
-

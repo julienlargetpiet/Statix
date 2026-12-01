@@ -1,12 +1,12 @@
 package db
 
 import (
+	"crypto/rand"
 	"database/sql"
-    "errors"
-    "crypto/rand"
-    "encoding/hex"
-    "os"
-    "path/filepath"
+	"encoding/hex"
+	"errors"
+	"os"
+	"path/filepath"
 
 	"blog/internal/model"
 	"blog/internal/utils"
@@ -34,9 +34,9 @@ func (r *ArticleRepo) ListAll() ([]model.Article, error) {
 		if err := rows.Scan(
 			&a.ID,
 			&a.Title,
-            &a.TitleURL,
+			&a.TitleURL,
 			&a.SubjectId,
-            &a.IsPublic,
+			&a.IsPublic,
 			&a.HTML,
 			&a.CreatedAt,
 		); err != nil {
@@ -62,9 +62,9 @@ func (r *ArticleRepo) GetByID(id int64) (model.Article, error) {
 	`, id).Scan(
 		&a.ID,
 		&a.Title,
-        &a.TitleURL,
+		&a.TitleURL,
 		&a.SubjectId,
-        &a.IsPublic,
+		&a.IsPublic,
 		&a.HTML,
 		&a.CreatedAt,
 	)
@@ -74,8 +74,8 @@ func (r *ArticleRepo) GetByID(id int64) (model.Article, error) {
 
 func (r *ArticleRepo) ImportByID(id int64) (string, int64, bool, error) {
 	var title string
-    var subject_id int64
-    var is_public bool
+	var subject_id int64
+	var is_public bool
 
 	err := r.DB.QueryRow(`
 		SELECT title, subject_id, is_public
@@ -83,7 +83,7 @@ func (r *ArticleRepo) ImportByID(id int64) (string, int64, bool, error) {
 		WHERE id = ?
 	`, id).Scan(
 		&title,
-        &subject_id,
+		&subject_id,
 		&is_public,
 	)
 
@@ -135,70 +135,67 @@ func (r *ArticleRepo) GetHTMLByID(id int64) (string, error) {
 //    return err
 //}
 
-
 func (r *ArticleRepo) Update(
-    id int64,
-    title string,
-    subjectId int64,
-    is_public bool,
-    html string,
+	id int64,
+	title string,
+	subjectId int64,
+	is_public bool,
+	html string,
 ) error {
 
-    // 1. Retrieve the previous URL and visibility.
-    var oldURL string
-    var wasPublic bool
+	// 1. Retrieve the previous URL and visibility.
+	var oldURL string
+	var wasPublic bool
 
-    err := r.DB.QueryRow(`
+	err := r.DB.QueryRow(`
         SELECT title_url, is_public
         FROM articles
         WHERE id = ?
     `, id).Scan(&oldURL, &wasPublic)
 
-    if err != nil {
-        return err
-    }
+	if err != nil {
+		return err
+	}
 
-    // 2. Determine the new URL.
-    newURL := oldURL
+	// 2. Determine the new URL.
+	newURL := oldURL
 
-    if is_public {
-        newURL = utils.Slugify(title)
+	if is_public {
+		newURL = utils.Slugify(title)
 
-    } else if wasPublic {
-        // Public → Private: generate a random 64-character URL.
-        b := make([]byte, 32)
+	} else if wasPublic {
+		// Public → Private: generate a random 64-character URL.
+		b := make([]byte, 32)
 
-        if _, err := rand.Read(b); err != nil {
-            return err
-        }
+		if _, err := rand.Read(b); err != nil {
+			return err
+		}
 
-        newURL = hex.EncodeToString(b)
-    }
+		newURL = hex.EncodeToString(b)
+	}
 
-    // 3. Update the database.
-    _, err = r.DB.Exec(`
+	// 3. Update the database.
+	_, err = r.DB.Exec(`
         UPDATE articles
         SET title = ?, title_url = ?, subject_id = ?, html = ?, is_public = ?
         WHERE id = ?
     `, title, newURL, subjectId, html, is_public, id)
 
-    if err != nil {
-        return err
-    }
+	if err != nil {
+		return err
+	}
 
-    // 4. Remove the old HTML file if the URL changed.
-    if oldURL != newURL {
-        oldFile := filepath.Join("dist", "articles", oldURL+".html")
+	// 4. Remove the old HTML file if the URL changed.
+	if oldURL != newURL {
+		oldFile := filepath.Join("dist", "articles", oldURL+".html")
 
-        if err := os.Remove(oldFile); err != nil && !os.IsNotExist(err) {
-            return err
-        }
-    }
+		if err := os.Remove(oldFile); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+	}
 
-    return nil
+	return nil
 }
-
-
 
 func (r *ArticleRepo) Delete(id int64) error {
 	_, err := r.DB.Exec(
@@ -209,42 +206,41 @@ func (r *ArticleRepo) Delete(id int64) error {
 }
 
 func (r *ArticleRepo) Create(
-    title string,
-    subjectId int64,
-    is_public bool,
-    html string,
+	title string,
+	subjectId int64,
+	is_public bool,
+	html string,
 ) (int64, error) {
 
-    var titleURL string
+	var titleURL string
 
-    if is_public {
-        titleURL = utils.Slugify(title)
-    } else {
-        b := make([]byte, 32)
+	if is_public {
+		titleURL = utils.Slugify(title)
+	} else {
+		b := make([]byte, 32)
 
-        if _, err := rand.Read(b); err != nil {
-            return 0, err
-        }
+		if _, err := rand.Read(b); err != nil {
+			return 0, err
+		}
 
-        titleURL = hex.EncodeToString(b)
-    }
+		titleURL = hex.EncodeToString(b)
+	}
 
-    res, err := r.DB.Exec(`
+	res, err := r.DB.Exec(`
         INSERT INTO articles (title, title_url, subject_id, html, is_public, created_at)
         VALUES (?, ?, ?, ?, ?, NOW())
     `, title, titleURL, subjectId, html, is_public)
 
-    if err != nil {
-        return 0, err
-    }
+	if err != nil {
+		return 0, err
+	}
 
-    return res.LastInsertId()
+	return res.LastInsertId()
 }
-
 
 func (r *ArticleRepo) GetDefaultSubjectID() (int64, error) {
 	var id int64
-    const DefaultSubjectSlug = "default"
+	const DefaultSubjectSlug = "default"
 
 	err := r.DB.QueryRow(`
 		SELECT id
@@ -252,9 +248,9 @@ func (r *ArticleRepo) GetDefaultSubjectID() (int64, error) {
 		WHERE slug = ?
 	`, DefaultSubjectSlug).Scan(&id)
 
-    if err != nil {
-        return 0, err
-    }
+	if err != nil {
+		return 0, err
+	}
 
 	return id, nil
 }
@@ -310,7 +306,6 @@ func (r *ArticleRepo) ReslugAll() error {
 	return tx.Commit()
 }
 
-
 func (r *ArticleRepo) ExistsByTitle(title string, id int64) (bool, error) {
 	var exists int
 
@@ -322,9 +317,9 @@ func (r *ArticleRepo) ExistsByTitle(title string, id int64) (bool, error) {
 	`, utils.Slugify(title), id).Scan(&exists)
 
 	if err != nil {
-        if (errors.Is(err, sql.ErrNoRows)) {
-    	    return false, nil
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
 		return false, err
 	}
 
@@ -342,9 +337,9 @@ func (r *ArticleRepo) ExistsByTitleRaw(title string) (bool, error) {
 	`, utils.Slugify(title)).Scan(&exists)
 
 	if err != nil {
-        if (errors.Is(err, sql.ErrNoRows)) {
-    	    return false, nil
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
 		return false, err
 	}
 
@@ -361,9 +356,9 @@ func (r *ArticleRepo) GetByTitleURL(title_url string) (model.Article, error) {
 	`, title_url).Scan(
 		&a.ID,
 		&a.Title,
-        &a.TitleURL,
+		&a.TitleURL,
 		&a.SubjectId,
-        &a.IsPublic,
+		&a.IsPublic,
 		&a.HTML,
 		&a.CreatedAt,
 	)
@@ -416,16 +411,13 @@ func (r *ArticleRepo) ListIDAndTitle() ([]struct {
 }
 
 func (r *ArticleRepo) GetTitleURLByTitle(title string) (string, error) {
-    var titleURL string
+	var titleURL string
 
-    err := r.DB.QueryRow(`
+	err := r.DB.QueryRow(`
         SELECT title_url
         FROM articles
         WHERE title = ?
     `, title).Scan(&titleURL)
 
-    return titleURL, err
+	return titleURL, err
 }
-
-
-

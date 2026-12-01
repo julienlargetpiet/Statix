@@ -4,10 +4,10 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"net/http"
-    "strings"
-    "os"
-    "fmt"
+	"os"
+	"strings"
 )
 
 const sessionCookie = "admin_session"
@@ -57,13 +57,13 @@ func isAuthenticated(r *http.Request, secret string) bool {
 
 func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 
-    fmt.Printf("okok")
+	fmt.Printf("okok")
 
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		publishToken := os.Getenv("STATIX_PUBLISH_TOKEN")
 		if publishToken != "" &&
-		   r.Header.Get("X-Statix-Token") == publishToken {
+			r.Header.Get("X-Statix-Token") == publishToken {
 
 			next(w, r)
 			return
@@ -77,7 +77,3 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
 	}
 }
-
-
-
-

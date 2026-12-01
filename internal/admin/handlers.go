@@ -1,23 +1,24 @@
 package admin
 
 import (
+	"bytes"
+	"database/sql"
+	"errors"
+	"fmt"
 	"html/template"
+	"io"
 	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
-    "os/exec"
-    "os"
-    "path/filepath"
-    "sort"
-    "io"
-    "bytes"
-    "database/sql"
-    "errors"
-    "fmt"
 
 	"blog/internal/db"
 	"blog/internal/generator"
-    "blog/internal/model"
+	"blog/internal/model"
+	"blog/internal/render"
 )
 
 type EditArticleView struct {
@@ -160,7 +161,7 @@ func (s *Server) applyFont(name string) error {
 func (s *Server) rebuildSite() error {
 	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
-	authorRepo  := db.AuthorRepo{DB: s.DB}
+	authorRepo := db.AuthorRepo{DB: s.DB}
 
 	articles, err := articleRepo.ListAll()
 	if err != nil {
@@ -178,40 +179,40 @@ func (s *Server) rebuildSite() error {
 	}
 
 	gen := generator.Generator{
-        AuthorContent: template.HTML(content),
-        ArticleRepo: articleRepo,
-        SubjectRepo: subjectRepo,
-		Articles: articles,
-		Subjects: subjects,
-		OutDir:   "dist",
+		AuthorContent: template.HTML(content),
+		ArticleRepo:   articleRepo,
+		SubjectRepo:   subjectRepo,
+		Articles:      articles,
+		Subjects:      subjects,
+		OutDir:        "dist",
 	}
 
 	if err := gen.Build(); err != nil {
 		return err
 	}
 
-    err = gen.BuildRSS()
-    if err != nil {
-        return err
-    }
+	err = gen.BuildRSS()
+	if err != nil {
+		return err
+	}
 
-    err = gen.BuildAuthor()
-    if err != nil {
-        return err
-    }
+	err = gen.BuildAuthor()
+	if err != nil {
+		return err
+	}
 
-    err = gen.BuildLLMS()
-    if err != nil {
-        return err
-    }
+	err = gen.BuildLLMS()
+	if err != nil {
+		return err
+	}
 
 	return gen.BuildSitemap()
 }
 
-func (s *Server) rebuildSiteLocalize(title string, 
-                                     subject_id int64,
-                                     sitemap_build bool,
-                                     is_deletion bool) error {
+func (s *Server) rebuildSiteLocalize(title string,
+	subject_id int64,
+	sitemap_build bool,
+	is_deletion bool) error {
 	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
 
@@ -226,34 +227,34 @@ func (s *Server) rebuildSiteLocalize(title string,
 	}
 
 	gen := generator.Generator{
-        AuthorContent: template.HTML(""),
-        ArticleRepo: articleRepo,
-        SubjectRepo: subjectRepo,
-		Articles: articles,
-		Subjects: subjects,
-		OutDir:   "dist",
+		AuthorContent: template.HTML(""),
+		ArticleRepo:   articleRepo,
+		SubjectRepo:   subjectRepo,
+		Articles:      articles,
+		Subjects:      subjects,
+		OutDir:        "dist",
 	}
 
 	if err := gen.LocalizedBuild(title, subject_id, is_deletion); err != nil {
 		return err
 	}
 
-    if sitemap_build {
+	if sitemap_build {
 
-        err = gen.BuildRSS()
-        if err != nil {
-            return err
-        }
+		err = gen.BuildRSS()
+		if err != nil {
+			return err
+		}
 
-	    return gen.BuildSitemap()
-    }
+		return gen.BuildSitemap()
+	}
 
-    return nil
+	return nil
 
 }
 
 func (s *Server) rebuildSubjectEvent() error {
-	
+
 	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
 
@@ -268,26 +269,26 @@ func (s *Server) rebuildSubjectEvent() error {
 	}
 
 	gen := generator.Generator{
-        AuthorContent: template.HTML(""),
-        ArticleRepo: articleRepo,
-        SubjectRepo: subjectRepo,
-		Articles: articles,
-		Subjects: subjects,
-		OutDir:   "dist",
+		AuthorContent: template.HTML(""),
+		ArticleRepo:   articleRepo,
+		SubjectRepo:   subjectRepo,
+		Articles:      articles,
+		Subjects:      subjects,
+		OutDir:        "dist",
 	}
 
-    err = gen.SubjectEventBuild()
-    if err != nil {
-        return err
-    }
+	err = gen.SubjectEventBuild()
+	if err != nil {
+		return err
+	}
 
-    return gen.BuildSitemap()
+	return gen.BuildSitemap()
 
 }
 
 func (s *Server) rebuildSubjectEdit(subject_id int64) error {
-  
-    articleRepo := db.ArticleRepo{DB: s.DB}
+
+	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
 
 	articles, err := articleRepo.ListAll()
@@ -301,25 +302,25 @@ func (s *Server) rebuildSubjectEdit(subject_id int64) error {
 	}
 
 	gen := generator.Generator{
-        AuthorContent: template.HTML(""),
-        ArticleRepo: articleRepo,
-        SubjectRepo: subjectRepo,
-		Articles: articles,
-		Subjects: subjects,
-		OutDir:   "dist",
+		AuthorContent: template.HTML(""),
+		ArticleRepo:   articleRepo,
+		SubjectRepo:   subjectRepo,
+		Articles:      articles,
+		Subjects:      subjects,
+		OutDir:        "dist",
 	}
 
-    err = gen.SubjectEditBuild(subject_id)
-    if err != nil {
-        return err
-    }
+	err = gen.SubjectEditBuild(subject_id)
+	if err != nil {
+		return err
+	}
 
-    err = gen.BuildRSS()
-    if err != nil {
-        return err
-    }
+	err = gen.BuildRSS()
+	if err != nil {
+		return err
+	}
 
-    return gen.BuildSitemap()
+	return gen.BuildSitemap()
 
 }
 
@@ -327,7 +328,7 @@ func (s *Server) rebuildAuthor() error {
 
 	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
-	authorRepo  := db.AuthorRepo{DB: s.DB}
+	authorRepo := db.AuthorRepo{DB: s.DB}
 
 	content, err := authorRepo.GetContent()
 	if err != nil {
@@ -335,9 +336,9 @@ func (s *Server) rebuildAuthor() error {
 	}
 
 	gen := generator.Generator{
-        AuthorContent: template.HTML(content),
-        ArticleRepo:   articleRepo,
-        SubjectRepo:   subjectRepo,
+		AuthorContent: template.HTML(content),
+		ArticleRepo:   articleRepo,
+		SubjectRepo:   subjectRepo,
 		Articles:      []model.Article{},
 		Subjects:      []model.Subject{},
 		OutDir:        "dist",
@@ -347,37 +348,37 @@ func (s *Server) rebuildAuthor() error {
 		return err
 	}
 
-    return nil
+	return nil
 
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
-    if r.Method != http.MethodGet {
-    	http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-    	return
-    }
-
-    articleRepo := db.ArticleRepo{DB: s.DB}
-
-	articles, err := articleRepo.ListAll()
-	if err != nil {
-    	http.Error(w, "error occured in articleRepo.ListAll()", http.StatusBadRequest)
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-    tmpl, err := template.New("base").
-        ParseFiles(
-            "internal/templates/base.html",
-            "internal/templates/admin/index.html",
-        )
+	articleRepo := db.ArticleRepo{DB: s.DB}
+
+	articles, err := articleRepo.ListAll()
+	if err != nil {
+		http.Error(w, "error occured in articleRepo.ListAll()", http.StatusBadRequest)
+		return
+	}
+
+	tmpl, err := template.New("base").
+		ParseFiles(
+			"internal/templates/base.html",
+			"internal/templates/admin/index.html",
+		)
 
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	if err := tmpl.ExecuteTemplate(w, "base", articles); err != nil {
+	if err := render.ExecuteTemplate(w, tmpl, "base", articles); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -385,37 +386,37 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAuthor(w http.ResponseWriter, r *http.Request) {
 
-    if r.Method != http.MethodGet {
-    	http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-    	return
-    }
-
-    authorRepo := db.AuthorRepo{DB: s.DB}
-
-	content, err := authorRepo.GetContent()
-	if err != nil {
-    	http.Error(w, "error occured in authorRepo.GetContent()", http.StatusBadRequest)
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-    data := struct {
+	authorRepo := db.AuthorRepo{DB: s.DB}
+
+	content, err := authorRepo.GetContent()
+	if err != nil {
+		http.Error(w, "error occured in authorRepo.GetContent()", http.StatusBadRequest)
+		return
+	}
+
+	data := struct {
 		Content string
 	}{
 		Content: content,
 	}
 
-    tmpl, err := template.New("base").
-        ParseFiles(
-            "internal/templates/base.html",
-            "internal/templates/admin/edit_author.html",
-        )
+	tmpl, err := template.New("base").
+		ParseFiles(
+			"internal/templates/base.html",
+			"internal/templates/admin/edit_author.html",
+		)
 
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
+	if err := render.ExecuteTemplate(w, tmpl, "base", data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -423,36 +424,36 @@ func (s *Server) handleAuthor(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleUpdateAuthor(w http.ResponseWriter, r *http.Request) {
 
-    if r.Method != http.MethodPost {
-    	http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-    repo := db.AuthorRepo{DB: s.DB}
+	repo := db.AuthorRepo{DB: s.DB}
 
-    if err := r.ParseForm(); err != nil {
-    	http.Error(w, err.Error(), http.StatusBadRequest)
-    	return
-    }
-    
-    html := r.FormValue("html")
-    
-    if err := repo.Update(html); err != nil {
-    	http.Error(w, err.Error(), http.StatusInternalServerError)
-    	return
-    }
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-    if err := s.rebuildAuthor(); err != nil {
-    	http.Error(w, err.Error(), http.StatusInternalServerError)
-    	return
-    }
-    
-    http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	html := r.FormValue("html")
+
+	if err := repo.Update(html); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if err := s.rebuildAuthor(); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
 func (s *Server) handleEditArticle(w http.ResponseWriter, r *http.Request) {
 
-    fmt.Printf("lloo")
+	fmt.Printf("lloo")
 
 	idStr := strings.TrimPrefix(r.URL.Path, "/admin/articles/")
 	if idStr == "" {
@@ -470,80 +471,80 @@ func (s *Server) handleEditArticle(w http.ResponseWriter, r *http.Request) {
 
 	// -------- POST: save + build --------
 
-    if r.Method == http.MethodPost {
-    	if err := r.ParseForm(); err != nil {
-    		http.Error(w, err.Error(), http.StatusBadRequest)
-    		return
-    	}
-    
-    	title := r.FormValue("title")
-    	subjectIdStr := r.FormValue("subject_id")
-    	isPublicStr := r.FormValue("is_public")
-    	html := r.FormValue("html")
-    
-    	if title == "" {
-    		http.Error(w, "title is required", http.StatusBadRequest)
-    		return
-    	}
-    
-    	subjectId64, err := strconv.ParseInt(subjectIdStr, 10, 64)
-    	if err != nil {
-    		http.Error(w, "invalid subject id", http.StatusBadRequest)
-    		return
-    	}
-    	subjectId := int64(subjectId64)
-   
-        isPublic, err := strconv.ParseBool(isPublicStr)
-        if err != nil {
+	if r.Method == http.MethodPost {
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		title := r.FormValue("title")
+		subjectIdStr := r.FormValue("subject_id")
+		isPublicStr := r.FormValue("is_public")
+		html := r.FormValue("html")
+
+		if title == "" {
+			http.Error(w, "title is required", http.StatusBadRequest)
+			return
+		}
+
+		subjectId64, err := strconv.ParseInt(subjectIdStr, 10, 64)
+		if err != nil {
+			http.Error(w, "invalid subject id", http.StatusBadRequest)
+			return
+		}
+		subjectId := int64(subjectId64)
+
+		isPublic, err := strconv.ParseBool(isPublicStr)
+		if err != nil {
 			http.Error(w, "invalid visibility", http.StatusBadRequest)
-            return
-        }
+			return
+		}
 
-        exists, err := repo.ExistsByTitle(title, id)
-        if err != nil {
-	    	http.Error(w, err.Error(), http.StatusInternalServerError)
-            return
-        }
+		exists, err := repo.ExistsByTitle(title, id)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        if exists {
-	    	http.Error(w, "Article Title already exists", http.StatusConflict)
-            return
-        }
+		if exists {
+			http.Error(w, "Article Title already exists", http.StatusConflict)
+			return
+		}
 
-        if _, err := repo.GetByID(id); err != nil {
-            if errors.Is(err, sql.ErrNoRows) {
-                http.Error(
-                    w,
-                    fmt.Sprintf("Article ID %d does not exist", id),
-                    http.StatusNotFound,
-                )
-                return
-            }
-        
-            http.Error(w, err.Error(), http.StatusInternalServerError)
-            return
-        }
+		if _, err := repo.GetByID(id); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				http.Error(
+					w,
+					fmt.Sprintf("Article ID %d does not exist", id),
+					http.StatusNotFound,
+				)
+				return
+			}
 
-    	// 1. Update DB
-    	if err := repo.Update(id, title, subjectId, isPublic, html); err != nil {
-    		http.Error(w, err.Error(), http.StatusInternalServerError)
-    		return
-    	}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        if err := s.rebuildSiteLocalize(title, subjectId, false, false); err != nil {
-        	http.Error(w, err.Error(), http.StatusInternalServerError)
-        	return
-        }
-   
-        if r.Header.Get("X-Statix-Token") != "" {
-            w.WriteHeader(http.StatusOK)
-            w.Write([]byte("article edited\n"))
-            return
-        }
+		// 1. Update DB
+		if err := repo.Update(id, title, subjectId, isPublic, html); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-    	http.Redirect(w, r, "/admin", http.StatusSeeOther)
-    	return
-    }
+		if err := s.rebuildSiteLocalize(title, subjectId, false, false); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		if r.Header.Get("X-Statix-Token") != "" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte("article edited\n"))
+			return
+		}
+
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		return
+	}
 
 	// -------- GET: render edit page --------
 	article, err := repo.GetByID(id)
@@ -561,22 +562,22 @@ func (s *Server) handleEditArticle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    subjectRepo := db.SubjectRepo{DB: s.DB}
-    subjects, err := subjectRepo.ListAll()
-    if err != nil {
-    	http.Error(w, err.Error(), http.StatusInternalServerError)
-    	return
-    }
-    
-    data := EditArticleView{
-    	Article:  article,
-    	Subjects: subjects,
-    }
-    
-    if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
-    	http.Error(w, err.Error(), http.StatusInternalServerError)
-    	return
-    }
+	subjectRepo := db.SubjectRepo{DB: s.DB}
+	subjects, err := subjectRepo.ListAll()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	data := EditArticleView{
+		Article:  article,
+		Subjects: subjects,
+	}
+
+	if err := render.ExecuteTemplate(w, tmpl, "base", data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 }
 
@@ -595,32 +596,32 @@ func (s *Server) handleDeleteArticle(w http.ResponseWriter, r *http.Request) {
 
 	articleRepo := db.ArticleRepo{DB: s.DB}
 
-    article, err := articleRepo.GetByID(id)
-    if err != nil {
-        if errors.Is(err, sql.ErrNoRows) {
-            http.NotFound(w, r)
-            return
-        }
-        http.Error(w, err.Error(), http.StatusInternalServerError)
-        return
-    }
-
-    if err := articleRepo.Delete(id); err != nil {
+	article, err := articleRepo.GetByID(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-    if err := s.rebuildSiteLocalize(article.Title, article.SubjectId, true, true); err != nil {
-    	http.Error(w, err.Error(), http.StatusInternalServerError)
-    	return
-    }
+	if err := articleRepo.Delete(id); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if err := s.rebuildSiteLocalize(article.Title, article.SubjectId, true, true); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
 func (s *Server) handleNewArticle(w http.ResponseWriter, r *http.Request) {
 
-    fmt.Printf("DEBUG: handleNewArticle called, method=%s", r.Method)
+	fmt.Printf("DEBUG: handleNewArticle called, method=%s", r.Method)
 
 	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
@@ -650,49 +651,49 @@ func (s *Server) handleNewArticle(w http.ResponseWriter, r *http.Request) {
 		}
 		subjectId := int64(subjectId64)
 
-        isPublic, err := strconv.ParseBool(isPublicStr)
-        if err != nil {
+		isPublic, err := strconv.ParseBool(isPublicStr)
+		if err != nil {
 			http.Error(w, "invalid visibility", http.StatusBadRequest)
-            return
-        }
+			return
+		}
 
-        exists, err := articleRepo.ExistsByTitleRaw(title)
-        if err != nil {
-	    	http.Error(w, err.Error(), http.StatusInternalServerError)
-            return
-        }
+		exists, err := articleRepo.ExistsByTitleRaw(title)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        if exists {
-	    	http.Error(w, "Article Title already exists", http.StatusConflict)
-            return
-        }
+		if exists {
+			http.Error(w, "Article Title already exists", http.StatusConflict)
+			return
+		}
 
-        fmt.Printf("DEBUG: About to create article: %q", title)
+		fmt.Printf("DEBUG: About to create article: %q", title)
 
 		// 1️⃣ Insert into DB
-        newID, err := articleRepo.Create(title, subjectId, isPublic, html)
-        if err != nil {
-        	http.Error(w, err.Error(), http.StatusInternalServerError)
-        	return
-        }
+		newID, err := articleRepo.Create(title, subjectId, isPublic, html)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        fmt.Printf("DEBUG: Article created successfully: ID=%d", newID)
+		fmt.Printf("DEBUG: Article created successfully: ID=%d", newID)
 
-        fmt.Printf("DEBUG: Starting localized rebuild")
+		fmt.Printf("DEBUG: Starting localized rebuild")
 
-        if err := s.rebuildSiteLocalize(title, subjectId, true, false); err != nil {
-        	http.Error(w, err.Error(), http.StatusInternalServerError)
-        	return
-        }
+		if err := s.rebuildSiteLocalize(title, subjectId, true, false); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        publishToken := os.Getenv("STATIX_PUBLISH_TOKEN")
-        
-        if r.Header.Get("X-Statix-Token") == publishToken {
-        	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-        	w.WriteHeader(http.StatusOK)
-        	fmt.Fprintf(w, "%d\n", newID)
-        	return
-        }
+		publishToken := os.Getenv("STATIX_PUBLISH_TOKEN")
+
+		if r.Header.Get("X-Statix-Token") == publishToken {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.WriteHeader(http.StatusOK)
+			fmt.Fprintf(w, "%d\n", newID)
+			return
+		}
 
 		http.Redirect(w, r, "/admin", http.StatusSeeOther)
 		return
@@ -721,7 +722,7 @@ func (s *Server) handleNewArticle(w http.ResponseWriter, r *http.Request) {
 		Subjects: subjects,
 	}
 
-	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
+	if err := render.ExecuteTemplate(w, tmpl, "base", data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -729,38 +730,38 @@ func (s *Server) handleNewArticle(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDumpDb(w http.ResponseWriter, r *http.Request) {
 
-    cmd := exec.Command(
-        "/usr/bin/mysqldump",
-        "-u", "goblog",
-        "-pPASSWORD",
-        "go_blog",
-    )
-    
-    stderr, err := cmd.StderrPipe()
-    if err != nil {
-        http.Error(w, "failed to create stderr pipe", 500)
-        return
-    }
-    
-    stdout, err := cmd.StdoutPipe()
-    if err != nil {
-        http.Error(w, "failed to create stdout pipe", 500)
-        return
-    }
-    
-    if err := cmd.Start(); err != nil {
-        http.Error(w, "failed to start dump", 500)
-        return
-    }
-    
-    w.Header().Set("Content-Type", "application/sql")
-    w.Header().Set("Content-Disposition", "attachment; filename=\"go_blog.sql\"")
-    
-    go io.Copy(io.Discard, stderr) // consume stderr to avoid blocking
-    
-    io.Copy(w, stdout)
-    
-    cmd.Wait()
+	cmd := exec.Command(
+		"/usr/bin/mysqldump",
+		"-u", "goblog",
+		"-pPASSWORD",
+		"go_blog",
+	)
+
+	stderr, err := cmd.StderrPipe()
+	if err != nil {
+		http.Error(w, "failed to create stderr pipe", 500)
+		return
+	}
+
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		http.Error(w, "failed to create stdout pipe", 500)
+		return
+	}
+
+	if err := cmd.Start(); err != nil {
+		http.Error(w, "failed to start dump", 500)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/sql")
+	w.Header().Set("Content-Disposition", "attachment; filename=\"go_blog.sql\"")
+
+	go io.Copy(io.Discard, stderr) // consume stderr to avoid blocking
+
+	io.Copy(w, stdout)
+
+	cmd.Wait()
 
 }
 
@@ -785,7 +786,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		"internal/templates/base.html",
 		"internal/templates/admin/login.html",
 	)
-	tmpl.ExecuteTemplate(w, "base", nil)
+	render.ExecuteTemplate(w, tmpl, "base", nil)
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
@@ -812,16 +813,16 @@ func (s *Server) handleNewSubject(w http.ResponseWriter, r *http.Request) {
 
 	subjectRepo := db.SubjectRepo{DB: s.DB}
 
-    exists, err := subjectRepo.ExistsByNameRaw(name)
-    if err != nil {
+	exists, err := subjectRepo.ExistsByNameRaw(name)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
-        return
-    }
+		return
+	}
 
-    if exists {
+	if exists {
 		http.Error(w, "Subject Name already exists", http.StatusConflict)
-        return
-    }
+		return
+	}
 
 	if _, err := subjectRepo.Create(name); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -833,79 +834,79 @@ func (s *Server) handleNewSubject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    if r.Header.Get("X-Statix-Token") != "" {
-        w.WriteHeader(http.StatusOK)
-        w.Write([]byte("subject added\n"))
-        return
-    }
+	if r.Header.Get("X-Statix-Token") != "" {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("subject added\n"))
+		return
+	}
 
 	http.Redirect(w, r, "/admin/subjects", http.StatusSeeOther)
 }
 
 func (s *Server) handleEditSubject(w http.ResponseWriter, r *http.Request) {
 
-    subjectRepo := db.SubjectRepo{DB: s.DB}
+	subjectRepo := db.SubjectRepo{DB: s.DB}
 
 	if r.Method == http.MethodPost {
 
-	    if err := r.ParseForm(); err != nil {
-	    	http.Error(w, err.Error(), http.StatusBadRequest)
-	    	return
-	    }
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 
-	    name := r.FormValue("subject")
-	    if name == "" {
-	    	http.Error(w, "subject is required", http.StatusBadRequest)
-	    	return
-	    }
+		name := r.FormValue("subject")
+		if name == "" {
+			http.Error(w, "subject is required", http.StatusBadRequest)
+			return
+		}
 
-        subjectIdStr := r.FormValue("subject_id")
-    	subjectId64, err := strconv.ParseInt(subjectIdStr, 10, 64)
-    	if err != nil {
-    		http.Error(w, "invalid subject id", http.StatusBadRequest)
-    		return
-    	}
-    	subjectId := int64(subjectId64)
+		subjectIdStr := r.FormValue("subject_id")
+		subjectId64, err := strconv.ParseInt(subjectIdStr, 10, 64)
+		if err != nil {
+			http.Error(w, "invalid subject id", http.StatusBadRequest)
+			return
+		}
+		subjectId := int64(subjectId64)
 
-        exists, err := subjectRepo.ExistsByName(name, subjectId)
-        if err != nil {
-	    	http.Error(w, err.Error(), http.StatusInternalServerError)
-            return
-        }
+		exists, err := subjectRepo.ExistsByName(name, subjectId)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        if exists {
-	    	http.Error(w, "Subject Name already exists", http.StatusConflict)
-            return
-        }
+		if exists {
+			http.Error(w, "Subject Name already exists", http.StatusConflict)
+			return
+		}
 
-	    if err := subjectRepo.Update(subjectId, name); err != nil {
-	    	http.Error(w, err.Error(), http.StatusInternalServerError)
-	    	return
-	    }
+		if err := subjectRepo.Update(subjectId, name); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        if err := s.rebuildSubjectEdit(subjectId); err != nil {
-        	http.Error(w, err.Error(), http.StatusInternalServerError)
-        	return
-        }
+		if err := s.rebuildSubjectEdit(subjectId); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
-        if r.Header.Get("X-Statix-Token") != "" {
-            w.WriteHeader(http.StatusOK)
-            w.Write([]byte("subject edited\n"))
-            return
-        }
+		if r.Header.Get("X-Statix-Token") != "" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte("subject edited\n"))
+			return
+		}
 
-	    http.Redirect(w, r, "/admin/subjects", http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/subjects", http.StatusSeeOther)
 
-        return
-    }
+		return
+	}
 
-    subjects, err := subjectRepo.ListAll()
+	subjects, err := subjectRepo.ListAll()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-    data := struct {
+	data := struct {
 		Subjects []model.Subject
 	}{
 		Subjects: subjects,
@@ -920,7 +921,7 @@ func (s *Server) handleEditSubject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := tmpl.ExecuteTemplate(w, "base", data); err != nil {
+	if err := render.ExecuteTemplate(w, tmpl, "base", data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -967,21 +968,21 @@ func (s *Server) handleDeleteSubject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    if r.Header.Get("X-Statix-Token") != "" {
-        w.WriteHeader(http.StatusOK)
-        w.Write([]byte("subject deleted\n"))
-        return
-    }
+	if r.Header.Get("X-Statix-Token") != "" {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("subject deleted\n"))
+		return
+	}
 
 	http.Redirect(w, r, "/admin/subjects", http.StatusSeeOther)
 }
 
 func (s *Server) handleSubject(w http.ResponseWriter, r *http.Request) {
 
-    if r.Method != http.MethodGet {
-    	http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-    	return
-    }
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
 	repo := db.SubjectRepo{DB: s.DB}
 
@@ -1000,29 +1001,29 @@ func (s *Server) handleSubject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    var buf bytes.Buffer
-    
-    if err := tmpl.ExecuteTemplate(&buf, "base", subjects); err != nil {
-        http.Error(w, err.Error(), http.StatusInternalServerError)
-        return
-    }
-    
-    w.Write(buf.Bytes())
+	var buf bytes.Buffer
+
+	if err := render.ExecuteTemplate(&buf, tmpl, "base", subjects); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Write(buf.Bytes())
 
 }
 
 func (s *Server) handleReSlugAll(w http.ResponseWriter, r *http.Request) {
 
-    if r.Method != http.MethodPost {
-    	http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-    	return
-    }
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
 	articleRepo := db.ArticleRepo{DB: s.DB}
-    
-    err := articleRepo.ReslugAll()
+
+	err := articleRepo.ReslugAll()
 	if err != nil {
-        http.Error(w, "internal server error: ReslugAll", http.StatusInternalServerError)
+		http.Error(w, "internal server error: ReslugAll", http.StatusInternalServerError)
 		return
 	}
 
@@ -1036,10 +1037,10 @@ func (s *Server) handleBuildAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    if err := s.rebuildSite(); err != nil {
-    	http.Error(w, err.Error(), http.StatusInternalServerError)
-    	return
-    }
+	if err := s.rebuildSite(); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
@@ -1102,7 +1103,7 @@ func (s *Server) handleCustomTheme(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl.ExecuteTemplate(w, "base", data)
+	render.ExecuteTemplate(w, tmpl, "base", data)
 }
 
 func (s *Server) handleCustomFont(w http.ResponseWriter, r *http.Request) {
@@ -1163,7 +1164,7 @@ func (s *Server) handleCustomFont(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl.ExecuteTemplate(w, "base", data)
+	render.ExecuteTemplate(w, tmpl, "base", data)
 }
 
 func (s *Server) handleRequestArticles(w http.ResponseWriter, r *http.Request) {
@@ -1216,26 +1217,26 @@ func (s *Server) handleImportArticle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    idStr := strings.TrimPrefix(r.URL.Path, "/admin/api/articles/")
-    if idStr == "" {
-        http.NotFound(w, r)
-        return
-    }
+	idStr := strings.TrimPrefix(r.URL.Path, "/admin/api/articles/")
+	if idStr == "" {
+		http.NotFound(w, r)
+		return
+	}
 
-    id, err := strconv.ParseInt(idStr, 10, 64)
-    if err != nil {
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
 		http.Error(w, "Invalid Article Id", http.StatusBadRequest)
-        return
-    }
+		return
+	}
 
 	repo := db.ArticleRepo{DB: s.DB}
 
 	title, subject_id, is_public, err := repo.ImportByID(id)
 	if err != nil {
-        if errors.Is(err, sql.ErrNoRows) {
-            http.NotFound(w, r)
-            return
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -1254,10 +1255,10 @@ func (s *Server) handleImportArticleContent(w http.ResponseWriter, r *http.Reque
 
 	idStr := strings.TrimPrefix(r.URL.Path, "/admin/api/articles-content/")
 
-    if idStr == "" {
-    	http.NotFound(w, r)
-    	return
-    }
+	if idStr == "" {
+		http.NotFound(w, r)
+		return
+	}
 
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
@@ -1305,6 +1306,3 @@ func (s *Server) handleRequestSubject(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	fmt.Fprintf(w, "%d\n", id)
 }
-
-
-

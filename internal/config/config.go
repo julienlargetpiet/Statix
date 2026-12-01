@@ -11,7 +11,7 @@ import (
 type Config struct {
 	DB        db.Config
 	AdminAddr string
-    AdminPass string
+	AdminPass string
 }
 
 func Load() Config {
@@ -57,5 +57,3 @@ func getEnvInt(key string, def int) int {
 	}
 	return def
 }
-
-

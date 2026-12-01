@@ -16,12 +16,12 @@ func (r *AuthorRepo) Update(content string) error {
         WHERE id = 0
 	`, content)
 
-    return err
+	return err
 }
 
 func (r *AuthorRepo) GetContent() (string, error) {
 
-    var content string
+	var content string
 
 	err := r.DB.QueryRow(`
 		SELECT html 
@@ -29,14 +29,9 @@ func (r *AuthorRepo) GetContent() (string, error) {
         WHERE id = 0
 	`).Scan(&content)
 
-    if err != nil {
-        return "", err
-    }
+	if err != nil {
+		return "", err
+	}
 
-    return content, nil
+	return content, nil
 }
-
-
-
-
-

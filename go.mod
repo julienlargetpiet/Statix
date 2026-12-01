@@ -1,11 +1,12 @@
 module blog
 
-go 1.23
+go 1.26.0
 
 require (
 	github.com/JohannesKaufmann/html-to-markdown v1.6.0
 	github.com/PuerkitoBio/goquery v1.9.2
 	github.com/go-sql-driver/mysql v1.9.3
+	github.com/tdewolff/minify/v2 v2.25.0
 	github.com/yuin/goldmark v1.7.1
 	golang.org/x/net v0.25.0
 )
@@ -13,4 +14,5 @@ require (
 require (
 	filippo.io/edwards25519 v1.1.0 // indirect
 	github.com/andybalholm/cascadia v1.3.2 // indirect
+	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 )
