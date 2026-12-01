@@ -1482,4 +1482,88 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+/* ==========================================
+   CHRISTMAS SEASON (December 1–26)
+   ========================================== */
 
+(function () {
+    function initChristmasTheme() {
+        const root = document.documentElement;
+        let midnightTimer;
+
+        const random = (min, max) =>
+            min + Math.random() * (max - min);
+
+        function updateChristmasTheme() {
+            const now = new Date();
+
+            const active =
+                now.getMonth() === 11 &&
+                now.getDate() <= 26;
+
+            root.classList.toggle("christmas-season", active);
+
+            const existing = document.getElementById("christmas-snow");
+
+            if (!active) {
+                existing?.remove();
+
+            } else if (!existing) {
+                const snow = document.createElement("div");
+
+                snow.id = "christmas-snow";
+                snow.className = "christmas-snow";
+                snow.setAttribute("aria-hidden", "true");
+
+                for (let i = 0; i < 36; i++) {
+                    const flake = document.createElement("span");
+                    flake.className = "christmas-flake";
+
+                    const size = i % 3 === 0
+                        ? random(8, 13)
+                        : random(2, 5);
+
+                    const duration = random(12, 28);
+
+                    flake.style.setProperty("--flake-x", `${random(0, 100)}%`);
+                    flake.style.setProperty("--flake-size", `${Math.round(size)}px`);
+                    flake.style.setProperty("--flake-opacity", random(0.35, 0.65));
+                    flake.style.setProperty("--flake-duration", `${duration}s`);
+                    flake.style.setProperty("--flake-delay", `${-random(0, duration)}s`);
+                    flake.style.setProperty("--flake-drift", `${random(-45, 45)}px`);
+
+                    snow.appendChild(flake);
+                }
+
+                document.body.appendChild(snow);
+            }
+
+            // Automatically update at midnight
+            const midnight = new Date(now);
+            midnight.setHours(24, 0, 0, 0);
+
+            clearTimeout(midnightTimer);
+
+            midnightTimer = setTimeout(
+                updateChristmasTheme,
+                midnight - now
+            );
+        }
+
+        updateChristmasTheme();
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) updateChristmasTheme();
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initChristmasTheme,
+            { once: true }
+        );
+    } else {
+        initChristmasTheme();
+    }
+})();

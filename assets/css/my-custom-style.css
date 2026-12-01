@@ -4924,3 +4924,95 @@ a.pagination-link:hover {
         display: flex;
     }
 }
+
+/* ==========================================
+   CHRISTMAS SEASON (December 1–26)
+   ========================================== */
+
+:root.christmas-season {
+    --snow-color: #2f5f86;
+    --christmas-green: #356448;
+}
+
+:root.christmas-season[data-theme="dark"] {
+    --snow-color: #fff;
+    --christmas-green: #80ae91;
+}
+
+/* Festive topbar separator */
+.christmas-season .topbar::after {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--accent) 0 12px,
+        var(--christmas-green) 12px 24px
+    );
+}
+
+/* Snow overlay */
+.christmas-snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    z-index: 90;
+    color: var(--snow-color);
+}
+
+/* Individual snow particles */
+.christmas-flake {
+    position: absolute;
+    top: -20px;
+    left: var(--flake-x);
+    width: var(--flake-size);
+    height: var(--flake-size);
+    background: currentColor;
+    opacity: var(--flake-opacity);
+
+    animation: christmas-fall var(--flake-duration) linear
+        var(--flake-delay) infinite;
+}
+
+/* Pixel-art snowflakes */
+.christmas-flake:nth-child(3n + 1) {
+    clip-path: polygon(
+        40% 0, 60% 0, 60% 40%, 100% 40%,
+        100% 60%, 60% 60%, 60% 100%, 40% 100%,
+        40% 60%, 0 60%, 0 40%, 40% 40%
+    );
+}
+
+/* Falling animation */
+@keyframes christmas-fall {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(
+            var(--flake-drift),
+            calc(100vh + 40px),
+            0
+        );
+    }
+}
+
+/* Fewer snowflakes on mobile */
+@media (max-width: 600px) {
+    .christmas-flake:nth-child(n + 17) {
+        display: none;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .christmas-snow {
+        display: none;
+    }
+
+    .christmas-flake {
+        animation: none;
+    }
+}
+
+
+
