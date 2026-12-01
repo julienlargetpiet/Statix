@@ -463,8 +463,10 @@ func (g *Generator) Build() error {
 	return g.buildArticles()
 }
 
-func (g *Generator) LocalizedBuild(title string,
+func (g *Generator) LocalizedBuild(
+    title string,
 	subject_id int64,
+    old_subject_id int64,
 	is_deletion bool) error {
 
 	//title_url := utils.Slugify(title)
@@ -489,6 +491,12 @@ func (g *Generator) LocalizedBuild(title string,
 	if err := g.buildSubject(subject_id); err != nil {
 		return err
 	}
+
+    if old_subject_id != subject_id {
+        if err := g.buildSubject(old_subject_id); err != nil {
+            return err
+        }
+    }
 
 	if !is_deletion {
 

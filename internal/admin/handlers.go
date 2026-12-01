@@ -209,10 +209,14 @@ func (s *Server) rebuildSite() error {
 	return gen.BuildSitemap()
 }
 
-func (s *Server) rebuildSiteLocalize(title string,
-	subject_id int64,
-	sitemap_build bool,
-	is_deletion bool) error {
+func (s *Server) rebuildSiteLocalize(
+    title string,
+    subject_id int64,
+    sitemap_build bool,
+    is_deletion bool,
+    old_subject_id int64,
+) error {
+
 	articleRepo := db.ArticleRepo{DB: s.DB}
 	subjectRepo := db.SubjectRepo{DB: s.DB}
 
@@ -235,7 +239,7 @@ func (s *Server) rebuildSiteLocalize(title string,
 		OutDir:        "dist",
 	}
 
-	if err := gen.LocalizedBuild(title, subject_id, is_deletion); err != nil {
+	if err := gen.LocalizedBuild(title, subject_id, old_subject_id, is_deletion); err != nil {
 		return err
 	}
 
@@ -511,7 +515,8 @@ func (s *Server) handleEditArticle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if _, err := repo.GetByID(id); err != nil {
+        oldArticle, err := repo.GetByID(id)
+		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				http.Error(
 					w,
@@ -525,13 +530,23 @@ func (s *Server) handleEditArticle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+        oldSubjectId := oldArticle.SubjectId
+        subjectChanged := oldSubjectId != subjectId
+
 		// 1. Update DB
 		if err := repo.Update(id, title, subjectId, isPublic, html); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		if err := s.rebuildSiteLocalize(title, subjectId, false, false); err != nil {
+        if err := s.rebuildSiteLocalize(
+            title,
+            subjectId,
+            subjectChanged,
+            false,
+            oldSubjectId,
+        ); err != nil {
+
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -611,7 +626,7 @@ func (s *Server) handleDeleteArticle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := s.rebuildSiteLocalize(article.Title, article.SubjectId, true, true); err != nil {
+	if err := s.rebuildSiteLocalize(article.Title, article.SubjectId, true, true, article.SubjectId); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -681,7 +696,7 @@ func (s *Server) handleNewArticle(w http.ResponseWriter, r *http.Request) {
 
 		fmt.Printf("DEBUG: Starting localized rebuild")
 
-		if err := s.rebuildSiteLocalize(title, subjectId, true, false); err != nil {
+		if err := s.rebuildSiteLocalize(title, subjectId, true, false, subjectId); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
