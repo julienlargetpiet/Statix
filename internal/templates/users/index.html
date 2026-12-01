@@ -6,6 +6,37 @@
   {{ end }}
 {{ end }}
 
+{{ define "pagination-links" }}
+
+    {{ range . }}
+
+        {{ if .Ellipsis }}
+
+            <span class="pagination-ellipsis">
+                …
+            </span>
+
+        {{ else if .Active }}
+
+            <span class="pagination-link active"
+                  aria-current="page">
+                {{ .Number }}
+            </span>
+
+        {{ else }}
+
+            <a href="{{ .URL }}"
+               class="pagination-link">
+                {{ .Number }}
+            </a>
+
+        {{ end }}
+
+    {{ end }}
+
+{{ end }}
+
+
 {{ define "content" }}
 
 <section class="container">
@@ -171,6 +202,52 @@
     {{ end }}
 
   </div>
+
+{{ if gt .TotalPages 1 }}
+
+<div class="pagination-wrapper">
+
+    <nav class="pagination" aria-label="Article pagination">
+
+        {{ if .PrevURL }}
+            <a href="{{ .PrevURL }}"
+               class="pagination-link pagination-arrow"
+               aria-label="Previous page"
+               rel="prev">
+                ←
+            </a>
+        {{ end }}
+
+        <div class="pagination-pages pagination-pages--wide">
+            {{ template "pagination-links" .Pages }}
+        </div>
+
+        <div class="pagination-pages pagination-pages--medium">
+            {{ template "pagination-links" .MediumPages }}
+        </div>
+
+        <div class="pagination-pages pagination-pages--compact">
+            {{ template "pagination-links" .CompactPages }}
+        </div>
+
+        {{ if .NextURL }}
+            <a href="{{ .NextURL }}"
+               class="pagination-link pagination-arrow"
+               aria-label="Next page"
+               rel="next">
+                →
+            </a>
+        {{ end }}
+
+    </nav>
+
+    <div class="pagination-counter">
+        [ PAGE {{ .CurrentPage }} / {{ .TotalPages }} ]
+    </div>
+
+</div>
+
+{{ end }}
 
 </section>
 

@@ -4815,5 +4815,112 @@ html::before {
     filter: invert(1);
 }
 
+.pagination-wrapper {
+    container-type: inline-size;
+    margin: 40px 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pagination-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 10px;
+
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: bold;
+    text-decoration: none;
+
+    transition: transform 100ms, box-shadow 100ms;
+
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: 2px solid var(--border-strong);
+    box-shadow: 3px 3px 0 var(--border-strong);
 
 
+}
+
+
+a.pagination-link:hover {
+    transform: translate(-2px, -2px) rotate(-5deg);
+    box-shadow: 5px 5px 0 var(--border-strong);
+}
+
+.pagination-link.active {
+    background: var(--syntax-string);
+    color: var(--bg-main);
+    border-color: var(--border-strong);
+    box-shadow: 3px 3px 0 var(--border-strong);
+    cursor: default;
+}
+
+.pagination-arrow {
+    font-size: 1em;
+}
+
+.pagination-ellipsis {
+    padding: 0 4px;
+    font-weight: bold;
+    user-select: none;
+}
+
+.pagination-counter {
+    margin-top: 20px;
+    text-align: center;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 0.8em;
+    letter-spacing: 2px;
+}
+
+/* Hide all pagination variants by default */
+
+.pagination-pages {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Mobile */
+
+.pagination-pages--compact {
+    display: flex;
+}
+
+/* Tablet */
+
+@container (min-width: 27rem) {
+    .pagination-pages--compact {
+        display: none;
+    }
+
+    .pagination-pages--medium {
+        display: flex;
+    }
+}
+
+/* Desktop */
+
+@container (min-width: 37rem) {
+    .pagination-pages--medium {
+        display: none;
+    }
+
+    .pagination-pages--wide {
+        display: flex;
+    }
+}

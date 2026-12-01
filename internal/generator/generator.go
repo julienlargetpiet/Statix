@@ -11,12 +11,15 @@ import (
 	"sort"
 	"strings"
 	"time"
+    "strconv"
 
 	"blog/internal/model"
 	//"blog/internal/utils"
 	"blog/internal/db"
 	"blog/internal/render"
 )
+
+const articlesPerPage = 16
 
 var defaultSubject = model.Subject{
 	Title: "Default",
@@ -175,10 +178,252 @@ type Generator struct {
 	OutDir        string
 }
 
+
+type PaginationLink struct {
+    Number   int
+    URL      string
+    Active   bool
+    Ellipsis bool
+}
+
 type IndexView struct {
-	Articles      []model.ArticleView
-	Subjects      []model.Subject
-	ActiveSubject string
+    Articles      []model.ArticleView
+    Subjects      []model.Subject
+    ActiveSubject string
+
+    CurrentPage int
+    TotalPages  int
+    PrevURL     string
+    NextURL     string
+
+    Pages        []PaginationLink
+    MediumPages  []PaginationLink
+    CompactPages []PaginationLink
+}
+
+func paginationLinks(
+    current int,
+    total int,
+    limit int,
+    pageURL func(int) string,
+) []PaginationLink {
+
+    links := make([]PaginationLink, 0, limit)
+
+    addPage := func(number int) {
+        links = append(links, PaginationLink{
+            Number: number,
+            URL:    pageURL(number),
+            Active: number == current,
+        })
+    }
+
+    addEllipsis := func() {
+        links = append(links, PaginationLink{
+            Ellipsis: true,
+        })
+    }
+
+    addRange := func(start, end int) {
+        for number := start; number <= end; number++ {
+            addPage(number)
+        }
+    }
+
+    // Everything fits.
+    if total <= limit {
+        addRange(1, total)
+        return links
+    }
+
+    // Current page is close to the beginning.
+    if current <= limit-3 {
+        addRange(1, limit-2)
+        addEllipsis()
+        addPage(total)
+
+        return links
+    }
+
+    // Current page is close to the end.
+    if current >= total-limit+4 {
+        addPage(1)
+        addEllipsis()
+        addRange(total-limit+3, total)
+
+        return links
+    }
+
+    // Current page is somewhere in the middle.
+    radius := (limit - 5) / 2
+
+    addPage(1)
+    addEllipsis()
+
+    addRange(current-radius, current+radius)
+
+    addEllipsis()
+    addPage(total)
+
+    return links
+}
+
+
+func pageCount(total int) int {
+    return max(1, (total + articlesPerPage - 1) / articlesPerPage)
+}
+
+func pageFilename(prefix string, page int) string {
+    if page == 1 {
+        return prefix + ".html"
+    }
+
+    return fmt.Sprintf("%s_%d.html", prefix, page)
+}
+
+func removeObsoletePages(
+    directory string,
+    prefix string,
+    totalPages int,
+) error {
+
+    entries, err := os.ReadDir(directory)
+    if err != nil {
+        return err
+    }
+
+    pattern := regexp.MustCompile(
+        "^" + regexp.QuoteMeta(prefix) + `_([0-9]+)\.html$`,
+    )
+
+    for _, entry := range entries {
+        if entry.IsDir() {
+            continue
+        }
+
+        matches := pattern.FindStringSubmatch(entry.Name())
+
+        if matches == nil {
+            continue
+        }
+
+        number, err := strconv.Atoi(matches[1])
+        if err != nil {
+            return err
+        }
+
+        if number > totalPages {
+            filename := filepath.Join(directory, entry.Name())
+
+            if err := os.Remove(filename); err != nil {
+                return err
+            }
+        }
+    }
+
+    return nil
+}
+
+func parseIndexTemplate() (*template.Template, error) {
+
+    funcs := template.FuncMap{
+        "mod": func(a, b int) int {
+            return a % b
+        },
+        "add": func(a, b int) int {
+            return a + b
+        },
+        "excerpt": func(html template.HTML, n int) string {
+            return excerpt(string(html), n)
+        },
+    }
+
+    return template.New("base").
+        Funcs(funcs).
+        ParseFiles(
+            "internal/templates/base.html",
+            "internal/templates/users/index.html",
+        )
+}
+
+func (g *Generator) buildPaginatedIndex(
+    tmpl *template.Template,
+    views []model.ArticleView,
+    activeSubject string,
+    directory string,
+    prefix string,
+) error {
+
+    sort.Slice(views, func(i, j int) bool {
+        return views[i].ID > views[j].ID
+    })
+
+    totalPages := pageCount(len(views))
+
+    outputDir := filepath.Join(g.OutDir, directory)
+
+    if err := os.MkdirAll(outputDir, 0755); err != nil {
+        return err
+    }
+
+    pageURL := func(number int) string {
+        if directory == "" {
+            return "/" + pageFilename(prefix, number)
+        }
+
+        return "/" + directory + "/" +
+            pageFilename(prefix, number)
+    }
+
+    for current := 1; current <= totalPages; current++ {
+
+        start := (current - 1) * articlesPerPage
+        end := min(start + articlesPerPage, len(views))
+
+        page := IndexView{
+            Articles:      views[start:end],
+            Subjects:      g.Subjects,
+            ActiveSubject: activeSubject,
+            CurrentPage:   current,
+            TotalPages:    totalPages,
+        }
+
+        if current > 1 {
+            page.PrevURL = pageURL(current - 1)
+        }
+
+        if current < totalPages {
+            page.NextURL = pageURL(current + 1)
+        }
+
+        page.Pages = paginationLinks(
+            current, totalPages, 9, pageURL,
+        )
+        
+        page.MediumPages = paginationLinks(
+            current, totalPages, 7, pageURL,
+        )
+        
+        page.CompactPages = paginationLinks(
+            current, totalPages, 5, pageURL,
+        )
+
+        filename := filepath.Join(
+            outputDir,
+            pageFilename(prefix, current),
+        )
+
+        if err := writeFileAtomic(
+            filename,
+            func(f *os.File) error {
+                return render.ExecuteTemplate(f, tmpl, "base", page)
+            },
+        ); err != nil {
+            return err
+        }
+    }
+
+    return removeObsoletePages(outputDir, prefix, totalPages)
 }
 
 func (g *Generator) Build() error {
@@ -431,42 +676,21 @@ func (g *Generator) buildArticle(title_url, slug_val string) error {
 }
 
 func (g *Generator) buildIndex() error {
-	funcs := template.FuncMap{
-		"mod": func(a, b int) int { return a % b },
-		"add": func(a, b int) int { return a + b },
-		"excerpt": func(html template.HTML, n int) string {
-			return excerpt(string(html), n)
-		},
-	}
 
-	tmpl, err := template.New("base").
-		Funcs(funcs).
-		ParseFiles(
-			"internal/templates/base.html",
-			"internal/templates/users/index.html",
-		)
-	if err != nil {
-		return err
-	}
+    tmpl, err := parseIndexTemplate()
+    if err != nil {
+        return err
+    }
 
-	views := g.BuildArticleViews()
+    views := g.BuildArticleViews()
 
-	sort.Slice(views, func(i, j int) bool {
-		return views[i].ID > views[j].ID
-	})
-
-	page := IndexView{
-		Articles:      views,
-		Subjects:      g.Subjects,
-		ActiveSubject: "",
-	}
-
-	filename := filepath.Join(g.OutDir, "index.html")
-
-	return writeFileAtomic(filename, func(f *os.File) error {
-		return render.ExecuteTemplate(f, tmpl, "base", page)
-	})
-
+    return g.buildPaginatedIndex(
+        tmpl,
+        views,
+        "",
+        "",
+        "index",
+    )
 }
 
 func (g *Generator) BuildAuthor() error {
@@ -493,109 +717,66 @@ func (g *Generator) BuildAuthor() error {
 
 }
 
+
 func (g *Generator) buildSubjects() error {
-	funcs := template.FuncMap{
-		"mod": func(a, b int) int { return a % b },
-		"add": func(a, b int) int { return a + b },
-		"excerpt": func(html template.HTML, n int) string {
-			return excerpt(string(html), n)
-		},
-	}
 
-	tmpl, err := template.New("base").
-		Funcs(funcs).
-		ParseFiles(
-			"internal/templates/base.html",
-			"internal/templates/users/index.html",
-		)
-	if err != nil {
-		return err
-	}
+    tmpl, err := parseIndexTemplate()
+    if err != nil {
+        return err
+    }
 
-	views := g.BuildArticleViews()
+    views := g.BuildArticleViews()
 
-	// group by subject id
-	grouped := make(map[int64][]model.ArticleView)
-	for _, v := range views {
-		grouped[v.SubjectId] = append(grouped[v.SubjectId], v)
-	}
+    grouped := make(map[int64][]model.ArticleView)
 
-	for _, subject := range g.Subjects {
+    for _, v := range views {
+        grouped[v.SubjectId] = append(
+            grouped[v.SubjectId],
+            v,
+        )
+    }
 
-		filtered := grouped[subject.Id]
+    for _, subject := range g.Subjects {
 
-		page := IndexView{
-			Articles:      filtered,
-			Subjects:      g.Subjects,
-			ActiveSubject: subject.Title,
-		}
+        filtered := grouped[subject.Id]
 
-		filename := filepath.Join(
-			g.OutDir,
-			"sub",
-			subject.Slug+".html",
-		)
+        if err := g.buildPaginatedIndex(
+            tmpl,
+            filtered,
+            subject.Title,
+            "sub",
+            subject.Slug,
+        ); err != nil {
+            return err
+        }
+    }
 
-		if err := writeFileAtomic(filename, func(f *os.File) error {
-			return render.ExecuteTemplate(f, tmpl, "base", page)
-		}); err != nil {
-			return err
-		}
-
-	}
-
-	return nil
+    return nil
 }
 
+
+
 func (g *Generator) buildSubject(subject_id int64) error {
-	funcs := template.FuncMap{
-		"mod": func(a, b int) int { return a % b },
-		"add": func(a, b int) int { return a + b },
-		"excerpt": func(html template.HTML, n int) string {
-			return excerpt(string(html), n)
-		},
-	}
 
-	tmpl, err := template.New("base").
-		Funcs(funcs).
-		ParseFiles(
-			"internal/templates/base.html",
-			"internal/templates/users/index.html",
-		)
-	if err != nil {
-		return err
-	}
+    tmpl, err := parseIndexTemplate()
+    if err != nil {
+        return err
+    }
 
-	views := g.BuildArticleViews()
+    subject, err := g.SubjectRepo.GetByID(subject_id)
+    if err != nil {
+        return err
+    }
 
-	// group by subject id
-	grouped := make(map[int64][]model.ArticleView)
-	for _, v := range views {
-		grouped[v.SubjectId] = append(grouped[v.SubjectId], v)
-	}
+    views := g.BuildArticleViewsForSubject(subject_id)
 
-	subject, err := g.SubjectRepo.GetByID(subject_id)
-	if err != nil {
-		return err
-	}
-
-	filtered := grouped[subject.Id]
-
-	page := IndexView{
-		Articles:      filtered,
-		Subjects:      g.Subjects,
-		ActiveSubject: subject.Title,
-	}
-
-	filename := filepath.Join(
-		g.OutDir,
-		"sub",
-		subject.Slug+".html",
-	)
-
-	return writeFileAtomic(filename, func(f *os.File) error {
-		return render.ExecuteTemplate(f, tmpl, "base", page)
-	})
+    return g.buildPaginatedIndex(
+        tmpl,
+        views,
+        subject.Title,
+        "sub",
+        subject.Slug,
+    )
 }
 
 func (g *Generator) BuildSitemap() error {
@@ -632,12 +813,34 @@ func (g *Generator) BuildSitemap() error {
 		})
 	}
 
-	for _, s := range g.Subjects {
-		urls = append(urls, URL{
-			Loc:     fmt.Sprintf("%s/sub/%s.html", base, s.Slug),
-			LastMod: time.Now().Format("2006-01-02"),
-		})
-	}
+    subjectCounts := make(map[int64]int)
+    
+    for _, a := range g.Articles {
+        subjectCounts[a.SubjectId]++
+    }
+
+    for _, s := range g.Subjects {
+    
+        totalPages := pageCount(subjectCounts[s.Id])
+    
+        for number := 1; number <= totalPages; number++ {
+    
+            urls = append(urls, URL{
+                Loc: base + "/sub/" +
+                    pageFilename(s.Slug, number),
+                LastMod: time.Now().Format("2006-01-02"),
+            })
+        }
+    }
+    
+    for number := 2; number <= pageCount(len(g.Articles)); number++ {
+    
+        urls = append(urls, URL{
+            Loc: base + "/" + pageFilename("index", number),
+            LastMod: time.Now().Format("2006-01-02"),
+        })
+    }
+
 
 	urls = append(urls, URL{
 		Loc:     fmt.Sprintf("%s/author.html", base),
@@ -778,3 +981,5 @@ func (g *Generator) BuildLLMS() error {
 	})
 
 }
+
+
