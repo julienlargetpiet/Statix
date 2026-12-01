@@ -19,7 +19,7 @@ import (
 	"blog/internal/render"
 )
 
-const articlesPerPage = 16
+const articlesPerPage = 50
 
 var defaultSubject = model.Subject{
 	Title: "Default",
