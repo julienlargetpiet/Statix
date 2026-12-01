@@ -5194,4 +5194,52 @@ a.pagination-link:hover {
     }
 }
 
+/* ==========================================
+   CHRISTMAS — FLYING SANTA
+   ========================================== */
 
+.christmas-santa {
+    position: absolute;
+    top: var(--santa-y, 20%);
+    left: 0;
+
+    width: 144px;
+    height: 48px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 32' shape-rendering='crispEdges'%3E%3Cpath d='M2 15H9V20H25V15H33V24H6V21H2Z' fill='%23a83232'/%3E%3Cpath d='M4 27H30V24H35V28H32V30H4Z' fill='%23b08a28'/%3E%3Cpath d='M11 24V27M26 24V27' stroke='%23b08a28' stroke-width='2'/%3E%3Cpath d='M13 11H24V20H13Z' fill='%23a83232'/%3E%3Cpath d='M15 5H23V12H15Z' fill='%23e1b494'/%3E%3Cpath d='M12 5H15V2H23V5H26V8H12Z' fill='%23a83232'/%3E%3Cpath d='M11 7H25V9H11ZM24 3H28V6H24ZM17 11H25V15H17Z' fill='%23e1edf5'/%3E%3Cpath d='M24 15L46 12L74 12' fill='none' stroke='%23b08a28'/%3E%3Cg id='deer'%3E%3Cpath d='M40 14H43V11H53V9H55V5H61V9H64V13H57V20H43V18H40Z' fill='%2379563c'/%3E%3Cpath d='M56 5V1H58V4H61V0H63V6' fill='none' stroke='%23b08a28' stroke-width='2'/%3E%3Cpath d='M45 19V24H41V26H47V22H49M54 19V22H59V26H61V21H57V19' fill='%2379563c'/%3E%3Crect x='61' y='8' width='2' height='2' fill='%23292521'/%3E%3Crect x='54' y='13' width='3' height='6' fill='%23a83232'/%3E%3C/g%3E%3Cuse href='%23deer' x='29'/%3E%3Crect x='92' y='11' width='3' height='2' fill='%23a83232'/%3E%3C/svg%3E");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+    pointer-events: none;
+
+    animation: christmas-santa-flight
+        var(--santa-duration, 6s)
+        linear
+        var(--santa-delay, 2s)
+        1 both;
+}
+
+@keyframes christmas-santa-flight {
+    from {
+        transform: translate3d(-100%, 0, 0);
+    }
+
+    to {
+        transform: translate3d(100vw, -30px, 0);
+    }
+}
+
+@media (max-width: 600px) {
+    .christmas-santa {
+        width: 108px;
+        height: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-santa {
+        display: none;
+    }
+}

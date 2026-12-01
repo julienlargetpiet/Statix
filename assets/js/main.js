@@ -1558,6 +1558,42 @@ document.addEventListener("DOMContentLoaded", () => {
                     snow.appendChild(hat);
                 }
 
+                // Generate flying Santa
+                const santa = document.createElement("span");
+                
+                santa.className = "christmas-santa";
+                
+                function randomizeSanta() {
+                    santa.style.setProperty(
+                        "--santa-y", `${random(10, 90)}%`
+                    );
+                
+                    santa.style.setProperty(
+                        "--santa-duration", `${random(5, 8)}s`
+                    );
+                
+                    santa.style.setProperty(
+                        "--santa-delay", `${random(2, 8)}s`
+                    );
+                }
+                
+                // Initialize the first flight
+                randomizeSanta();
+                
+                // Randomize every subsequent flight
+                santa.addEventListener("animationend", () => {
+                    santa.style.animation = "none";
+                
+                    randomizeSanta();
+                
+                    // Force reflow
+                    void santa.offsetWidth;
+                
+                    santa.style.animation = "";
+                });
+                
+                snow.appendChild(santa);
+
                 document.body.appendChild(snow);
             }
 
