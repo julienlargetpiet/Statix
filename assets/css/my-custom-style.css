@@ -4805,6 +4805,11 @@ html::before {
   scrollbar-color: var(--accent) var(--frame-color);
 } 
 
+.thumbnail-img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+}
 
 [data-theme="dark"] .thumbnail-img {
     filter: invert(1);
