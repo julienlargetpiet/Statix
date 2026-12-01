@@ -372,9 +372,7 @@ try {
 } catch {}
 
 if (theme !== 'light' && theme !== 'dark') {
-    theme = matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
+    theme = 'light';
 }
 
 let colors;
