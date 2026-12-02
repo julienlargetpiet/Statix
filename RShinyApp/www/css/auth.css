@@ -1,0 +1,413 @@
+/* =========================================
+   AUTHENTICATION THEME
+   ========================================= */
+
+#auth-auth-mod {
+    --auth-bg: #f5f4ef;
+    --auth-surface: #ffffff;
+
+    --auth-fg: #202020;
+    --auth-muted: #777777;
+
+    --auth-accent: #a5453c;
+    --auth-accent-hover: #87372f;
+
+    --auth-alert-bg: #f8e9e7;
+
+    --auth-border: 2px solid var(--auth-fg);
+
+    --auth-font: monospace;
+}
+
+
+/* =========================================
+   DARK THEME
+   ========================================= */
+
+html[data-theme="dark"] #auth-auth-mod {
+    --auth-bg: #161616;
+    --auth-surface: #222222;
+
+    --auth-fg: #e5e5e5;
+    --auth-muted: #a0a0a0;
+
+    /* Keep the same main reddish color */
+    --auth-accent: #a5453c;
+    --auth-accent-hover: #ce7469;
+
+    --auth-alert-bg: #2b1d1b;
+}
+
+
+/* =========================================
+   PAGE LAYOUT
+   ========================================= */
+
+#auth-auth-mod.panel-auth {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 24px;
+
+    overflow: auto;
+
+    color: var(--auth-fg);
+
+    background: var(--auth-bg) !important;
+
+    font-family: var(--auth-font);
+}
+
+
+/* Remove shinymanager default spacing */
+
+#auth-auth-mod > br,
+#auth-auth-mod > div[style*="height: 70px"] {
+    display: none;
+}
+
+
+/* Center authentication panel */
+
+#auth-auth-mod > .row {
+    width: 100%;
+    max-width: 420px;
+
+    margin: auto;
+}
+
+#auth-auth-mod > .row > .col-sm-4 {
+    width: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    float: none;
+}
+
+
+/* =========================================
+   AUTHENTICATION PANEL
+   ========================================= */
+
+#auth-auth-mod .panel {
+    margin: 0;
+
+    color: var(--auth-fg);
+
+    background: var(--auth-surface);
+
+    border: var(--auth-border);
+    border-radius: 0;
+
+    box-shadow: 6px 6px 0 var(--auth-fg);
+}
+
+#auth-auth-mod .panel-body {
+    padding: 32px;
+}
+
+#auth-auth-mod .panel-body > br {
+    display: none;
+}
+
+
+/* =========================================
+   AUTHENTICATION HEADER
+   ========================================= */
+
+.auth-top {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+
+    border-bottom: var(--auth-border);
+}
+
+
+/* =========================================
+   BRANDING
+   ========================================= */
+
+.auth-brand {
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    text-align: left;
+}
+
+.auth-brand h1 {
+    margin: 0;
+
+    color: var(--auth-fg);
+
+    font-family: var(--auth-font);
+
+    font-size: 36px;
+    font-weight: 900;
+
+    letter-spacing: -2px;
+}
+
+.auth-brand p {
+    margin: 6px 0 0;
+
+    color: var(--auth-accent);
+
+    font-size: 11px;
+    font-weight: bold;
+
+    letter-spacing: 2px;
+}
+
+
+/* =========================================
+   THEME TOGGLE
+   ========================================= */
+
+.auth-theme-toggle {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    width: 42px;
+    height: 42px;
+
+    padding: 0;
+
+    color: var(--auth-fg);
+
+    background: var(--auth-bg);
+
+    border: var(--auth-border);
+    border-radius: 0;
+
+    cursor: pointer;
+}
+
+.auth-theme-toggle:hover {
+    color: var(--auth-accent);
+
+    border-color: var(--auth-accent);
+}
+
+.auth-theme-toggle:focus-visible {
+    outline: 2px solid var(--auth-accent);
+    outline-offset: 3px;
+}
+
+.auth-theme-icon {
+    display: none;
+}
+
+html:not([data-theme="dark"]) .auth-theme-icon-moon {
+    display: inline;
+}
+
+html[data-theme="dark"] .auth-theme-icon-sun {
+    display: inline;
+}
+
+
+/* =========================================
+   AUTHENTICATION DESCRIPTION
+   ========================================= */
+
+#auth-shinymanager-auth-head {
+    margin: 0 0 24px;
+
+    color: var(--auth-muted);
+
+    font-family: var(--auth-font);
+
+    font-size: 13px;
+    font-weight: normal;
+
+    text-align: left;
+}
+
+
+/* =========================================
+   FORM INPUTS
+   ========================================= */
+
+#auth-auth-mod .form-group {
+    margin-bottom: 20px;
+}
+
+#auth-auth-mod label {
+    margin-bottom: 8px;
+
+    color: var(--auth-fg);
+
+    font-size: 12px;
+    font-weight: bold;
+
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#auth-auth-mod .form-control {
+    height: 44px;
+
+    padding: 10px 12px;
+
+    color: var(--auth-fg);
+
+    background: var(--auth-bg);
+
+    font-family: var(--auth-font);
+    font-size: 16px;
+
+    border: var(--auth-border);
+    border-radius: 0;
+
+    box-shadow: none;
+
+    transition:
+        border-color 120ms,
+        background 120ms,
+        color 120ms;
+}
+
+#auth-auth-mod .form-control::placeholder {
+    color: var(--auth-muted);
+}
+
+#auth-auth-mod .form-control:focus {
+    border-color: var(--auth-accent);
+
+    outline: 1px solid var(--auth-accent);
+
+    box-shadow: none;
+}
+
+
+/* =========================================
+   LOGIN BUTTON
+   ========================================= */
+
+#auth-go_auth {
+    height: 46px;
+
+    margin-top: 8px;
+
+    color: #ffffff;
+
+    background: var(--auth-accent);
+
+    font-family: var(--auth-font);
+
+    font-size: 14px;
+    font-weight: bold;
+
+    text-transform: uppercase;
+    letter-spacing: 2px;
+
+    border: var(--auth-border);
+    border-radius: 0;
+
+    box-shadow: 3px 3px 0 var(--auth-fg);
+
+    transition:
+        background 120ms,
+        transform 120ms,
+        box-shadow 120ms;
+}
+
+#auth-go_auth:hover {
+    background: var(--auth-accent-hover);
+}
+
+#auth-go_auth:active {
+    transform: translate(3px, 3px);
+
+    box-shadow: none;
+}
+
+#auth-go_auth:focus-visible {
+    outline: 2px solid var(--auth-accent);
+    outline-offset: 4px;
+}
+
+#auth-container-btn-ok > br {
+    display: none;
+}
+
+
+/* =========================================
+   AUTHENTICATION FEEDBACK
+   ========================================= */
+
+#auth-auth-mod .alert {
+    margin-top: 20px;
+    margin-bottom: 0;
+
+    padding: 12px;
+
+    color: var(--auth-accent);
+
+    background: var(--auth-alert-bg);
+
+    border: 2px solid var(--auth-accent);
+    border-radius: 0;
+
+    font-family: var(--auth-font);
+    font-size: 12px;
+}
+
+
+/* =========================================
+   LINKS
+   ========================================= */
+
+#auth-auth-mod a {
+    color: var(--auth-accent);
+}
+
+#auth-auth-mod a:hover {
+    color: var(--auth-accent-hover);
+}
+
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 480px) {
+
+    #auth-auth-mod.panel-auth {
+        padding: 16px;
+    }
+
+    #auth-auth-mod .panel-body {
+        padding: 24px;
+    }
+
+    .auth-top {
+        gap: 12px;
+    }
+
+    .auth-brand h1 {
+        font-size: 30px;
+    }
+
+    .auth-theme-toggle {
+        width: 38px;
+        height: 38px;
+    }
+}

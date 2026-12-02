@@ -1,0 +1,749 @@
+/* =========================================
+   GLOBAL
+   ========================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    color: var(--fg);
+    background: var(--bg);
+    font-family: var(--font);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+
+/* =========================================
+   APPLICATION
+   ========================================= */
+
+.analytics-app {
+    min-height: 100vh;
+
+    padding: var(--spacing);
+
+    color: var(--fg);
+    background: var(--bg);
+}
+
+
+/* =========================================
+   TOPBAR
+   ========================================= */
+
+.analytics-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 64px;
+
+    padding: 0 1rem;
+
+    border: 2px solid var(--fg);
+
+    background: var(--surface);
+}
+
+.analytics-brand {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+
+/* =========================================
+   THEME TOGGLE
+   ========================================= */
+
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    padding: 0;
+
+    border: 2px solid var(--fg);
+    border-radius: 0;
+
+    background: var(--bg);
+
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.theme-icon {
+    display: none;
+}
+
+html:not([data-theme="dark"]) .theme-icon-moon {
+    display: inline;
+}
+
+html[data-theme="dark"] .theme-icon-sun {
+    display: inline;
+}
+
+
+/* =========================================
+   SECTIONS
+   ========================================= */
+
+.analytics-section {
+    margin-top: var(--spacing);
+}
+
+.section-title {
+    margin: 0 0 var(--spacing) 0;
+
+    padding: 0.8rem 1rem;
+
+    border: 2px solid var(--fg);
+
+    background: var(--surface);
+
+    font-size: 1rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+
+/* =========================================
+   CONTROLS
+   ========================================= */
+
+.analytics-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing);
+
+    margin-bottom: var(--spacing);
+}
+
+.control {
+    min-width: 180px;
+}
+
+.control > label {
+    display: block;
+
+    margin-bottom: 0.4rem;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   SHINY INPUTS
+   ========================================= */
+
+.shiny-input-container {
+    width: 100% !important;
+}
+
+.form-group {
+    margin: 0;
+}
+
+select,
+input[type="text"],
+input[type="number"],
+input[type="file"] {
+    width: 100%;
+
+    min-height: 42px;
+
+    padding: 0.5rem;
+
+    color: var(--fg);
+
+    border: 2px solid var(--fg);
+    border-radius: 0;
+
+    background: var(--bg);
+}
+
+select:focus,
+input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* =========================================
+   KPI GRID
+   ========================================= */
+
+.kpi-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: var(--spacing);
+
+    margin-bottom: var(--spacing);
+}
+
+.kpi-card {
+    min-width: 0;
+
+    padding: 1rem;
+
+    border: 2px solid var(--fg);
+
+    background: var(--surface);
+}
+
+.kpi-label {
+    margin-bottom: 0.6rem;
+
+    color: var(--muted);
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.kpi-value {
+    font-size: clamp(1.7rem, 3vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+
+/* =========================================
+   GRID
+   ========================================= */
+
+.analytics-grid {
+    display: grid;
+
+    gap: var(--spacing);
+}
+
+.analytics-grid-2 {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+}
+
+
+/* =========================================
+   CARDS
+   ========================================= */
+
+.analytics-card {
+    min-width: 0;
+
+    margin-bottom: var(--spacing);
+
+    padding: 1rem;
+
+    border: 2px solid var(--fg);
+
+    background: var(--surface);
+}
+
+.card-title {
+    margin: 0 0 1rem 0;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+
+/* =========================================
+   STATUS
+   ========================================= */
+
+.mmdb-status {
+    margin-bottom: var(--spacing);
+
+    padding: 0.75rem 1rem;
+
+    border: 2px solid var(--fg);
+
+    background: var(--surface);
+}
+
+
+/* =========================================
+   SELECTIZE
+   ========================================= */
+
+.selectize-control {
+    margin: 0;
+}
+
+.selectize-input {
+    min-height: 42px !important;
+
+    padding: 0.5rem !important;
+
+    color: var(--fg) !important;
+
+    border: 2px solid var(--fg) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    background: var(--bg) !important;
+}
+
+.selectize-input.focus {
+    border-color: var(--accent) !important;
+    box-shadow: none !important;
+}
+
+.selectize-dropdown {
+    color: var(--fg) !important;
+
+    border: 2px solid var(--fg) !important;
+    border-radius: 0 !important;
+
+    background: var(--bg) !important;
+}
+
+.selectize-dropdown-content .option {
+    padding: 0.5rem;
+}
+
+.selectize-dropdown-content .option.active {
+    color: var(--bg) !important;
+    background: var(--fg) !important;
+}
+
+
+/* =========================================
+   DATATABLES
+   ========================================= */
+
+.dataTables_wrapper {
+    color: var(--fg) !important;
+}
+
+table.dataTable {
+    width: 100% !important;
+
+    border-collapse: collapse !important;
+
+    color: var(--fg) !important;
+    background: var(--bg) !important;
+}
+
+table.dataTable thead th {
+    color: var(--fg) !important;
+    background: var(--surface) !important;
+
+    border-bottom: 2px solid var(--fg) !important;
+}
+
+table.dataTable tbody td {
+    color: var(--fg) !important;
+    background: var(--bg) !important;
+
+    border-bottom: 1px solid var(--fg) !important;
+}
+
+table.dataTable tbody tr {
+    background: var(--bg) !important;
+}
+
+table.dataTable tbody tr:hover td {
+    background: var(--surface) !important;
+}
+
+.dataTables_wrapper input,
+.dataTables_wrapper select {
+    color: var(--fg) !important;
+
+    border: 2px solid var(--fg) !important;
+    border-radius: 0 !important;
+
+    background: var(--bg) !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_paginate {
+    color: var(--fg) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--fg) !important;
+
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+
+    background: transparent !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    color: var(--bg) !important;
+
+    border-color: var(--fg) !important;
+
+    background: var(--fg) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    color: var(--bg) !important;
+
+    border-color: var(--fg) !important;
+
+    background: var(--fg) !important;
+}
+
+
+/* =========================================
+   PLOTLY
+   ========================================= */
+
+.js-plotly-plot,
+.plot-container,
+.plotly {
+    width: 100%;
+}
+
+
+/* =========================================
+   LEAFLET
+   ========================================= */
+
+.leaflet-container {
+    border-radius: 0;
+
+    font-family: var(--font);
+}
+
+.analytics-map {
+    padding: 0;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   LINKS
+   ========================================= */
+
+a {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .kpi-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .analytics-app {
+        padding: 0.6rem;
+    }
+
+    .analytics-topbar {
+        min-height: 56px;
+        padding: 0 0.7rem;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-controls {
+        flex-direction: column;
+    }
+
+    .control {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .section-title {
+        padding: 0.7rem;
+    }
+
+    .analytics-card,
+    .kpi-card {
+        padding: 0.75rem;
+    }
+}
+
+/* =========================================
+   FILE INPUT
+   ========================================= */
+
+.shiny-input-container input[type="file"] {
+    width: 100%;
+}
+
+.input-group {
+    display: flex;
+    width: 100%;
+}
+
+.input-group-btn {
+    display: flex;
+}
+
+.input-group-btn .btn {
+    min-height: 42px;
+
+    padding: 0.5rem 0.8rem;
+
+    color: var(--fg);
+
+    border: 2px solid var(--fg);
+    border-radius: 0;
+
+    background: var(--surface);
+
+    cursor: pointer;
+}
+
+.input-group-btn .btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.input-group .form-control {
+    min-height: 42px;
+
+    padding: 0.5rem;
+
+    color: var(--fg);
+
+    border: 2px solid var(--fg);
+    border-left: 0;
+    border-radius: 0;
+
+    background: var(--bg);
+}
+
+
+/* =========================================
+   SHINY LOADING STATE
+   ========================================= */
+
+.shiny-bound-output.recalculating {
+    position: relative;
+
+    min-height: 48px;
+
+    opacity: 1 !important;
+}
+
+
+/* Hide stale widget content while recalculating */
+.shiny-bound-output.recalculating > * {
+    visibility: hidden !important;
+}
+
+
+/* =========================================
+   THREE-SQUARE LOADER
+   ========================================= */
+
+.shiny-bound-output.recalculating::after {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 10px;
+    height: 10px;
+
+    background: var(--accent);
+
+    transform: translate(-26px, -50%);
+
+    box-shadow:
+        18px 0 var(--fg),
+        36px 0 var(--muted);
+
+    visibility: visible !important;
+
+    animation: loading-squares 0.9s infinite ease-in-out;
+}
+
+
+@keyframes loading-squares {
+    0%,
+    100% {
+        transform:
+            translate(-26px, -50%)
+            scale(1);
+    }
+
+    50% {
+        transform:
+            translate(-26px, -50%)
+            scale(1.35);
+    }
+}
+
+
+/* =========================================
+   KPI LOADING STATE
+   ========================================= */
+
+.kpi-value .shiny-bound-output.recalculating {
+    display: inline-block;
+
+    min-width: 70px;
+    min-height: 32px;
+
+    /*
+     * textOutput(inline = TRUE) stores its value
+     * directly as a text node, so > * cannot hide it.
+     */
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    font-size: 0 !important;
+}
+
+
+.kpi-value .shiny-bound-output.recalculating::after {
+    width: 8px;
+    height: 8px;
+
+    background: var(--accent);
+
+    box-shadow:
+        15px 0 var(--fg),
+        30px 0 var(--muted);
+}
+
+
+/* =========================================
+   OUTPUT LOADING HEIGHTS
+   ========================================= */
+
+#pie_chart.recalculating,
+#graph.recalculating {
+    min-height: 360px;
+}
+
+#refdata.recalculating {
+    min-height: 420px;
+}
+
+#map.recalculating {
+    min-height: 650px;
+}
+
+#mytable.recalculating,
+#read_time.recalculating {
+    min-height: 180px;
+}
+
+
+.control-submit {
+    justify-content: flex-end;
+}
+
+.control-submit-label {
+    visibility: hidden;
+}
+
+.filter-submit {
+    min-height: 42px;
+    padding: 0.5rem 1.2rem;
+
+    color: var(--bg) !important;
+    background: var(--fg) !important;
+
+    font-family: var(--font);
+    font-weight: bold;
+
+    border: 2px solid var(--fg) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    cursor: pointer;
+}
+
+.filter-submit:hover {
+    color: var(--bg) !important;
+    background: var(--accent) !important;
+
+    border-color: var(--accent) !important;
+}
+
+
+/* =========================================
+   LEAFLET LOCAL MAP
+   ========================================= */
+
+#map.leaflet-container {
+    background: var(--bg);
+}
+
+/* =========================================
+   DATATABLE ACTIVE PAGE
+   ========================================= */
+
+#mytable .dataTables_paginate a.paginate_button.current,
+#mytable .dataTables_paginate a.paginate_button.current:hover,
+#read_time .dataTables_paginate a.paginate_button.current,
+#read_time .dataTables_paginate a.paginate_button.current:hover {
+    color: var(--bg) !important;
+    -webkit-text-fill-color: var(--bg) !important;
+
+    background: var(--fg) !important;
+    background-color: var(--fg) !important;
+
+    border-color: var(--fg) !important;
+}
