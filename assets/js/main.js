@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
             min + Math.random() * (max - min);
 
         function updateChristmasTheme() {
-            const now = new Date();
+            const now = new Date(2027, 0, 15);
 
             const active =
                 now.getMonth() === 11 &&
@@ -1698,4 +1698,325 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     });
 })();
+
+/* ==========================================
+   RETRO COMPUTING THEME
+   ========================================== */
+
+(function () {
+    function initRetroTheme() {
+        const root = document.documentElement;
+        let midnightTimer;
+
+        const random = (min, max) =>
+            min + Math.random() * (max - min);
+
+        const techSprites = [
+            // Floppy disk
+            `
+                <path d="M1 1H12L15 4V15H1Z" fill="#292521"/>
+                <path d="M2 2H12L14 4V14H2Z" fill="#365f91"/>
+                <rect x="4" y="2" width="8" height="5" fill="#b9bdc2"/>
+                <rect x="9" y="2" width="2" height="4" fill="#292521"/>
+                <rect x="4" y="9" width="8" height="5" fill="#e1dfd5"/>
+                <rect x="5" y="10" width="6" height="1" fill="#527b9a"/>
+            `,
+        
+            // Lambda
+            `
+                <text
+                    x="8"
+                    y="13.5"
+                    font-family="monospace"
+                    font-size="16"
+                    font-weight="bold"
+                    text-anchor="middle"
+                    fill="#a83232"
+                >λ</text>
+            `,
+
+            // Microprocessor
+            `
+                <path d="M3 0H5V16H3ZM7 0H9V16H7ZM11 0H13V16H11Z"
+                      fill="#b08a28"/>
+                <path d="M0 3H16V5H0ZM0 7H16V9H0ZM0 11H16V13H0Z"
+                      fill="#b08a28"/>
+                <rect x="2" y="2" width="12" height="12" fill="#292521"/>
+                <rect x="3" y="3" width="10" height="10" fill="#306b45"/>
+                <rect x="5" y="5" width="6" height="6" fill="#9a9187"/>
+            `,
+        
+            // Terminal
+            `
+                <rect x="0" y="2" width="16" height="12" fill="#292521"/>
+                <rect x="1" y="3" width="14" height="10" fill="#28352e"/>
+                <rect x="1" y="3" width="14" height="2" fill="#777d82"/>
+                <path d="M3 6L5 8L3 10M7 10H11"
+                      stroke="#80ae91" fill="none"/>
+            `,
+        
+            // Server
+            `
+                <path d="M1 4H3V2H6V1H14V2H15V12H13V14H11V15H1Z"
+                      fill="#292521"/>
+            
+                <path d="M3 4V3H6V2H13V3H11V4Z"
+                      fill="#a8c6da"/>
+            
+                <path d="M12 4H14V11H13V13H12Z"
+                      fill="#365f91"/>
+            
+                <rect x="2" y="5" width="9" height="9"
+                      fill="#777d82"/>
+            
+                <path d="M3 6H10V9H3ZM3 10H10V13H3Z"
+                      fill="#292521"/>
+            
+                <path d="M4 7H5V8H4ZM4 11H5V12H4Z"
+                      fill="#80ae91"/>
+            
+                <path d="M7 7H9V8H7ZM7 11H9V12H7Z"
+                      fill="#a8c6da"/>
+            `,
+
+            // Linux penguin
+            `
+                <path d="M5 1H11V3H13V7H15V14H1V7H3V3H5Z"
+                      fill="#292521"/>
+                <path d="M5 7H11V9H12V13H4V9H5Z" fill="#e1edf5"/>
+                <path d="M5 4H7V6H5ZM9 4H11V6H9Z" fill="#fff"/>
+                <rect x="6" y="6" width="4" height="2" fill="#b08a28"/>
+                <path d="M1 13H6V16H0V14H1ZM10 13H15V14H16V16H10Z"
+                      fill="#b08a28"/>
+            `
+        ];
+
+        function randomTechSprite() {
+            const sprite = techSprites[
+                Math.floor(Math.random() * techSprites.length)
+            ];
+        
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 16 16"
+                     shape-rendering="crispEdges">
+                    ${sprite}
+                </svg>
+            `;
+        
+            return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+        }
+
+        function updateRetroTheme() {
+            const now = new Date(2027, 0, 15);
+
+            const isChristmas =
+                now.getMonth() === 11 &&
+                now.getDate() <= 26;
+
+            const active = !isChristmas;
+
+            root.classList.toggle("retro-season", active);
+
+            const isArticle =
+                window.location.pathname.startsWith("/articles/");
+
+            const rainActive = active && !isArticle;
+
+            const existing =
+                document.getElementById("retro-rain");
+
+            if (!rainActive) {
+                existing?.remove();
+
+            } else if (!existing) {
+                const rain = document.createElement("div");
+
+                rain.id = "retro-rain";
+                rain.className = "retro-rain";
+                rain.setAttribute("aria-hidden", "true");
+
+                for (let i = 0; i < 36; i++) {
+                    const flake = document.createElement("span");
+
+                    const isBit = i % 3 === 0;
+
+                    flake.className = isBit
+                        ? "retro-flake retro-bit"
+                        : "retro-flake retro-pixel";
+
+                    if (isBit) {
+                        flake.textContent =
+                            Math.random() < 0.5 ? "0" : "1";
+                    }
+
+                    const size = isBit
+                        ? random(8, 13)
+                        : random(2, 5);
+
+                    const duration = random(12, 28);
+
+                    flake.style.setProperty(
+                        "--flake-x", `${random(0, 100)}%`
+                    );
+
+                    flake.style.setProperty(
+                        "--flake-size", `${Math.round(size)}px`
+                    );
+
+                    flake.style.setProperty(
+                        "--flake-opacity", random(0.35, 0.65)
+                    );
+
+                    flake.style.setProperty(
+                        "--flake-duration", `${duration}s`
+                    );
+
+                    flake.style.setProperty(
+                        "--flake-delay", `${-random(0, duration)}s`
+                    );
+
+                    flake.style.setProperty(
+                        "--flake-drift", `${random(-45, 45)}px`
+                    );
+
+                    rain.appendChild(flake);
+                }
+
+                // Generate rare falling tech objects
+                for (let i = 0; i < 3; i++) {
+                    const object = document.createElement("span");
+                
+                    object.className = "retro-flake retro-object";
+                
+                    const size = random(18, 26);
+                    const duration = random(55, 85);
+                
+                    object.style.setProperty(
+                        "--object-image", randomTechSprite()
+                    );
+                
+                    object.style.setProperty(
+                        "--flake-x", `${random(0, 100)}%`
+                    );
+                
+                    object.style.setProperty(
+                        "--flake-size", `${Math.round(size)}px`
+                    );
+                
+                    object.style.setProperty(
+                        "--flake-opacity", random(0.75, 0.95)
+                    );
+                
+                    object.style.setProperty(
+                        "--flake-duration", `${duration}s`
+                    );
+                
+                    object.style.setProperty(
+                        "--flake-delay", `${-random(0, duration)}s`
+                    );
+                
+                    object.style.setProperty(
+                        "--flake-drift", `${random(-60, 60)}px`
+                    );
+                
+                    // Select another sprite after each animation cycle
+                    object.addEventListener("animationiteration", () => {
+                        object.style.setProperty(
+                            "--object-image", randomTechSprite()
+                        );
+                
+                        object.style.setProperty(
+                            "--flake-x", `${random(0, 100)}%`
+                        );
+                    });
+                
+                    rain.appendChild(object);
+                }
+
+                // Generate flying rocket
+                const rocket = document.createElement("span");
+                
+                rocket.className = "retro-rocket";
+                
+                function randomizeRocket() {
+                    rocket.style.setProperty(
+                        "--rocket-y", `${random(10, 90)}%`
+                    );
+                
+                    rocket.style.setProperty(
+                        "--rocket-duration", `${random(5, 8)}s`
+                    );
+                
+                    rocket.style.setProperty(
+                        "--rocket-delay", `${random(13, 25)}s`
+                    );
+                
+                    rocket.style.setProperty(
+                        "--rocket-drift-y", `${random(-40, 40)}px`
+                    );
+                
+                    const rightToLeft = Math.random() < 0.5;
+                
+                    if (rightToLeft) {
+                        rocket.style.setProperty("--rocket-from-x", "100vw");
+                        rocket.style.setProperty("--rocket-to-x", "-160px");
+                        rocket.style.setProperty("--rocket-scale-x", "-1");
+                    } else {
+                        rocket.style.setProperty("--rocket-from-x", "-160px");
+                        rocket.style.setProperty("--rocket-to-x", "100vw");
+                        rocket.style.setProperty("--rocket-scale-x", "1");
+                    }
+                }
+                
+                // Initialize the first flight
+                randomizeRocket();
+                
+                // Randomize every subsequent flight
+                rocket.addEventListener("animationend", () => {
+                    rocket.style.animation = "none";
+                
+                    randomizeRocket();
+                
+                    // Force reflow to restart the animation
+                    void rocket.offsetWidth;
+                
+                    rocket.style.animation = "";
+                });
+                
+                rain.appendChild(rocket);
+
+                document.body.appendChild(rain);
+            }
+
+            // Automatically update at midnight
+            const midnight = new Date(now);
+            midnight.setHours(24, 0, 0, 0);
+
+            clearTimeout(midnightTimer);
+
+            midnightTimer = setTimeout(
+                updateRetroTheme,
+                midnight - now
+            );
+        }
+
+        updateRetroTheme();
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) updateRetroTheme();
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initRetroTheme,
+            { once: true }
+        );
+    } else {
+        initRetroTheme();
+    }
+})();
+
 

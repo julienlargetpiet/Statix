@@ -5327,4 +5327,254 @@ a.pagination-link:hover {
     }
 }
 
+/* ==========================================
+   RETRO COMPUTING — FALLING BITS AND PIXELS
+   ========================================== */
+
+:root.retro-season {
+    --particle-color: #292521;
+}
+
+:root.retro-season[data-theme="dark"] {
+    --particle-color: #fff;
+}
+
+/* Particle overlay */
+
+.retro-rain {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    z-index: 90;
+
+    color: var(--particle-color);
+}
+
+/* Individual particles */
+
+.retro-flake {
+    position: absolute;
+    top: -20px;
+    left: var(--flake-x);
+
+    opacity: var(--flake-opacity);
+
+    animation: retro-fall var(--flake-duration) linear
+        var(--flake-delay) infinite;
+}
+
+/* Square pixels */
+
+.retro-pixel {
+    width: var(--flake-size);
+    height: var(--flake-size);
+
+    background: currentColor;
+}
+
+/* Binary digits */
+
+.retro-bit {
+    font-family: monospace;
+    font-size: var(--flake-size);
+    font-weight: bold;
+    line-height: 1;
+}
+
+/* Falling animation */
+
+@keyframes retro-fall {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        transform: translate3d(
+            var(--flake-drift),
+            calc(100vh + 40px),
+            0
+        );
+    }
+}
+
+/* Fewer particles on mobile */
+
+@media (max-width: 600px) {
+    .retro-flake:nth-child(n + 17) {
+        display: none;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .retro-rain {
+        display: none;
+    }
+
+    .retro-flake {
+        animation: none;
+    }
+}
+
+/* ==========================================
+   RETRO COMPUTING — FALLING TECH OBJECTS
+   ========================================== */
+
+.retro-flake.retro-object {
+    top: -32px;
+
+    width: var(--flake-size);
+    height: var(--flake-size);
+
+    background: transparent;
+    background-image: var(--object-image);
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+
+    animation-name: retro-object-fall;
+}
+
+@keyframes retro-object-fall {
+    0% {
+        opacity: var(--flake-opacity);
+
+        transform: translate3d(0, 0, 0)
+            rotate(-25deg);
+    }
+
+    40% {
+        opacity: var(--flake-opacity);
+
+        transform: translate3d(
+            var(--flake-drift),
+            calc(100vh + 64px),
+            0
+        ) rotate(25deg);
+    }
+
+    41%, 100% {
+        opacity: 0;
+
+        transform: translate3d(
+            var(--flake-drift),
+            calc(100vh + 64px),
+            0
+        ) rotate(25deg);
+    }
+}
+
+/* Only one tech object on mobile */
+
+@media (max-width: 600px) {
+    .retro-flake.retro-object {
+        display: block;
+    }
+
+    .retro-flake.retro-object ~ .retro-object {
+        display: none;
+    }
+}
+
+/* ==========================================
+   RETRO COMPUTING — FLYING ROCKET
+   ========================================== */
+
+.retro-rocket {
+    position: absolute;
+    top: var(--rocket-y, 20%);
+    left: 0;
+
+    width: 144px;
+    height: 48px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 16' shape-rendering='crispEdges'%3E%3Cpath d='M10 5H15V3H31V4H37V6H42V7H47V9H42V10H37V12H31V13H15V11H10Z' fill='%23292521'/%3E%3Cpath d='M12 6H16V4H31V5H37V7H42V9H37V11H31V12H16V10H12Z' fill='%23e1dfd5'/%3E%3Cpath d='M15 5H10V2H7V0H18V3H22V5ZM15 11H10V14H7V16H18V13H22V11Z' fill='%23a83232'/%3E%3Cpath d='M37 6H42V7H47V9H42V10H37Z' fill='%23a83232'/%3E%3Crect x='28' y='5' width='7' height='6' fill='%23292521'/%3E%3Crect x='29' y='6' width='5' height='4' fill='%23527b9a'/%3E%3Crect x='29' y='6' width='2' height='2' fill='%23a8c6da'/%3E%3Cpath d='M10 6H6V5H3V7H0V9H3V11H6V10H10Z' fill='%23b08a28'/%3E%3Cpath d='M9 7H4V9H9Z' fill='%23e1dfd5'/%3E%3C/svg%3E");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+    pointer-events: none;
+
+    animation: retro-rocket-flight
+        var(--rocket-duration, 6s)
+        linear
+        var(--rocket-delay, 2s)
+        1 both;
+}
+
+@keyframes retro-rocket-flight {
+    from {
+        transform:
+            translate3d(var(--rocket-from-x, -120%), 0, 0)
+            scaleX(var(--rocket-scale-x, 1));
+    }
+
+    to {
+        transform:
+            translate3d(
+                var(--rocket-to-x, 100vw),
+                var(--rocket-drift-y, -30px),
+                0
+            )
+            scaleX(var(--rocket-scale-x, 1));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .retro-rocket {
+        width: 108px;
+        height: 36px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .retro-rocket {
+        display: none;
+    }
+}
+
+
+/* ==========================================
+   RETRO COMPUTING — GIT TOPBAR
+   ========================================== */
+
+:root.retro-season {
+    --git-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 4H120' stroke='%23454545' stroke-width='3'/%3E%3Cpath d='M15 4L33 22H87L105 4' stroke='%23454545' stroke-width='2' fill='none'/%3E%3Cpath d='M11 0H19V8H11ZM41 0H49V8H41ZM71 0H79V8H71ZM101 0H109V8H101ZM42 19H48V25H42ZM72 19H78V25H72Z' fill='%23b7473d'/%3E%3C/svg%3E");
+}
+
+:root.retro-season[data-theme="dark"] {
+    --git-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 4H120' stroke='%23c4c4c4' stroke-width='3'/%3E%3Cpath d='M15 4L33 22H87L105 4' stroke='%23c4c4c4' stroke-width='2' fill='none'/%3E%3Cpath d='M11 0H19V8H11ZM41 0H49V8H41ZM71 0H79V8H71ZM101 0H109V8H101ZM42 19H48V25H42ZM72 19H78V25H72Z' fill='%23d66b5f'/%3E%3C/svg%3E");
+}
+
+.retro-season .topbar::after {
+    bottom: -28px;
+    height: 28px;
+    width: 70%;
+
+    background-color: transparent;
+    background-image: var(--git-image);
+
+    background-size: 120px 28px;
+    background-repeat: round no-repeat;
+    background-position: center;
+
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    .retro-season .topbar::after {
+        width: 90%;
+    }
+}
+
 
