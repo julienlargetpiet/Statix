@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
             min + Math.random() * (max - min);
 
         function updateChristmasTheme() {
-            const now = new Date(2027, 0, 15);
+            const now = new Date();
 
             const active =
                 now.getMonth() === 11 &&
@@ -1808,7 +1808,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         function updateRetroTheme() {
-            const now = new Date(2027, 0, 15);
+            const now = new Date();
 
             const isChristmas =
                 now.getMonth() === 11 &&
