@@ -5577,4 +5577,56 @@ a.pagination-link:hover {
     }
 }
 
+/* ==========================================
+   RETRO COMPUTING — MEMORY BLOCKS
+   ========================================== */
 
+:root.retro-season {
+    --memory-color: var(--accent);
+}
+
+.retro-season .doc-card {
+    position: relative;
+}
+
+.retro-season .doc-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 15px;
+
+    background: var(--memory-color);
+
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='15' viewBox='0 0 80 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0H6V5H0ZM8 0H14V9H8ZM16 0H22V13H16ZM24 0H30V6H24ZM32 0H38V6H32ZM40 0H46V10H40ZM48 0H54V5H48ZM56 0H62V14H56ZM64 0H70V9H64ZM72 0H78V5H72Z' fill='black'/%3E%3C/svg%3E");
+
+    mask-size: 80px 15px;
+    mask-repeat: round no-repeat;
+    mask-position: center top;
+
+    image-rendering: pixelated;
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Alternate orientation */
+
+.retro-season .doc-card:nth-child(even)::before {
+    transform: scaleX(-1);
+}
+
+/* Slight variation between cards */
+
+.retro-season .doc-card:nth-child(3n)::before {
+    height: 12px;
+    mask-size: 80px 12px;
+}
+
+.retro-season .doc-card:nth-child(5n)::before {
+    height: 9px;
+    mask-size: 80px 9px;
+}
