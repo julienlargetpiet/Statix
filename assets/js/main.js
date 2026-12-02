@@ -1575,6 +1575,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     santa.style.setProperty(
                         "--santa-delay", `${random(2, 8)}s`
                     );
+
+                    santa.style.setProperty(
+                        "--santa-drift-y", `${random(-40, 40)}px`
+                    );
+
+                    const rightToLeft = Math.random() < 0.5;
+
+                    if (rightToLeft) {
+                        santa.style.setProperty("--santa-from-x", "100vw");
+                        santa.style.setProperty("--santa-to-x", "-160px");
+                        santa.style.setProperty("--santa-scale-x", "-1");
+                    } else {
+                        santa.style.setProperty("--santa-from-x", "-160px");
+                        santa.style.setProperty("--santa-to-x", "100vw");
+                        santa.style.setProperty("--santa-scale-x", "1");
+                    }
+
                 }
                 
                 // Initialize the first flight
@@ -1626,3 +1643,59 @@ document.addEventListener("DOMContentLoaded", () => {
         initChristmasTheme();
     }
 })();
+
+
+/* ==========================================
+   ARTICLE CARD LOADING ANIMATION
+   ========================================== */
+
+(function () {
+    document.addEventListener("click", (event) => {
+        const card = event.target.closest("a.doc-card");
+
+        if (!card || event.defaultPrevented) return;
+
+        // Preserve opening articles in new tabs
+        if (
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+        ) return;
+
+        if (card.target && card.target !== "_self") return;
+        if (card.hasAttribute("download")) return;
+
+        // Avoid duplicate loaders
+        if (card.classList.contains("is-loading")) return;
+
+        card.classList.add("is-loading");
+        card.setAttribute("aria-busy", "true");
+
+        const loader = document.createElement("span");
+
+        loader.className = "doc-card-loader";
+        loader.setAttribute("aria-hidden", "true");
+
+        loader.innerHTML = `
+            <span class="doc-card-spinner"></span>
+            <span class="doc-card-loading-label">
+                LOADING...
+            </span>
+        `;
+
+        card.appendChild(loader);
+    });
+
+    // Reset loaders when returning to the index
+    window.addEventListener("pageshow", () => {
+        document.querySelectorAll(".doc-card.is-loading")
+            .forEach((card) => {
+                card.classList.remove("is-loading");
+                card.removeAttribute("aria-busy");
+                card.querySelector(".doc-card-loader")?.remove();
+            });
+    });
+})();
+

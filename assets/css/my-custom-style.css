@@ -5223,11 +5223,19 @@ a.pagination-link:hover {
 
 @keyframes christmas-santa-flight {
     from {
-        transform: translate3d(-100%, 0, 0);
+        transform:
+            translate3d(var(--santa-from-x, -120%), 0, 0)
+            scaleX(var(--santa-scale-x, 1));
     }
 
     to {
-        transform: translate3d(100vw, -30px, 0);
+        transform:
+            translate3d(
+                var(--santa-to-x, 100vw),
+                var(--santa-drift-y, -30px),
+                0
+            )
+            scaleX(var(--santa-scale-x, 1));
     }
 }
 
@@ -5243,3 +5251,80 @@ a.pagination-link:hover {
         display: none;
     }
 }
+
+/* ==========================================
+   PIXEL ART — ARTICLE LOADING ANIMATION
+   ========================================== */
+
+.doc-card {
+    position: relative;
+}
+
+.doc-card.is-loading,
+.doc-card.is-loading:hover {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+}
+
+/* Loading overlay */
+
+.doc-card-loader {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 16px;
+
+    background: var(--bg-soft);
+    color: var(--text-main);
+
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Pixel spinner */
+
+.doc-card-spinner {
+    width: 36px;
+    height: 36px;
+
+    border: 6px solid var(--brutal-ink);
+    border-top-color: var(--accent);
+    border-radius: 0;
+
+    animation: doc-card-spin 0.65s linear infinite;
+}
+
+@keyframes doc-card-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Loading label */
+
+.doc-card-loading-label {
+    font-family: monospace;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .doc-card-spinner {
+        animation: none;
+    }
+
+    .doc-card.is-loading,
+    .doc-card.is-loading:hover {
+        transform: none;
+    }
+}
+
+
