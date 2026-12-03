@@ -675,7 +675,265 @@ Assure that:
 
 or later
 
-## Maintenance
+### Maintenance
+
+The Go toolchain refers to the collection of tools required to compile, analyze, test and build Go applications, including the compiler, assembler, linker and standard library.
+
+Check the currently installed Go version:
+
+```bash
+GOTOOLCHAIN=local go version
+```
+
+(`GOTOOLCHAIN=local` is an ephemeral environment variable assignment when written immediately before a command)
+
+Check the Go installation directory:
+
+```bash
+GOTOOLCHAIN=local go env GOROOT
+```
+
+If Go was manually installed in `/usr/local/go`, make sure its executable directory is included in the shell's `PATH`:
+
+```bash
+export PATH=/usr/local/go/bin:$PATH
+```
+
+To make this configuration persistent, if not already configured:
+
+```bash
+echo 'export PATH=/usr/local/go/bin:$PATH' >> ~/.bashrc
+```
+
+Download the desired Go release from the official website:
+
+https://go.dev/dl/
+
+Define the desired version and target architecture:
+
+```bash
+GO_VERSION="<version>"
+GO_ARCH="amd64"
+```
+
+Download the corresponding archive:
+
+```bash
+cd /tmp
+
+wget "https://go.dev/dl/go${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+```
+
+Verify the downloaded archive against the official SHA-256 checksum:
+
+```bash
+GO_SHA256="<official-sha256-checksum>"
+
+echo "${GO_SHA256}  go${GO_VERSION}.linux-${GO_ARCH}.tar.gz" | sha256sum -c
+```
+
+Only proceed if the checksum verification succeeds.
+
+Keep the previous Go installation as a temporary backup, ensuring that the backup destination does not already exist:
+
+```bash
+mv /usr/local/go /usr/local/go.old
+```
+
+Extract the new Go installation:
+
+```bash
+tar -C /usr/local -xzf "go${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+```
+
+Never extract a new Go release over an existing Go installation, as this may leave obsolete files in the installation directory.
+
+Verify the newly installed toolchain:
+
+```bash
+GOTOOLCHAIN=local go version
+```
+
+The `GOTOOLCHAIN=local` environment variable forces Go to use the toolchain bundled with the invoked Go installation, preventing automatic toolchain switching or downloading.
+
+Once the new installation and application have been successfully tested, the previous installation and downloaded archive can be removed:
+
+```bash
+rm -rf /usr/local/go.old
+rm "/tmp/go${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+```
+
+### Updating the Project's Go Version
+
+The `go` directive in `go.mod` specifies the minimum Go version required by the module. It does not necessarily correspond to the Go compiler installed on the system.
+
+From the project's root directory, update the Go requirement to the desired version:
+
+```bash
+GOTOOLCHAIN=local go get "go@${GO_VERSION}"
+```
+
+Alternatively, retrieve the locally installed Go version automatically:
+
+```bash
+GO_VERSION=$(GOTOOLCHAIN=local go env GOVERSION)
+GO_VERSION="${GO_VERSION#go}"
+
+GOTOOLCHAIN=local go get "go@${GO_VERSION}"
+```
+
+This automatically updates the corresponding directive in `go.mod` to match the selected version.
+
+The `GOTOOLCHAIN=local` environment variable prevents Go from automatically downloading and selecting another toolchain.
+
+### Checking Dependencies
+
+List all modules currently selected in the project's dependency graph:
+
+```bash
+go list -m all
+```
+
+Check for available dependency updates:
+
+```bash
+go list -m -u all
+```
+
+To display only modules for which an update is available:
+
+```bash
+go list -m -u -f '{{if .Update}}{{.Path}} {{.Version}} -> {{.Update.Version}}{{end}}' all
+```
+
+### Updating Dependencies
+
+From the project's root directory:
+
+```bash
+GOTOOLCHAIN=local go get -u -t ./...
+```
+
+The arguments have the following purposes:
+
+- `-u`: updates dependencies to newer minor or patch releases within their existing major module paths.
+- `-t`: includes dependencies required by tests.
+- `./...`: targets all packages within the current project.
+- `GOTOOLCHAIN=local`: prevents automatic switching to another Go toolchain.
+
+To update a specific module to its latest available version:
+
+```bash
+go get <module-path>@latest
+```
+
+To install a specific module version:
+
+```bash
+go get <module-path>@<version>
+```
+
+To restrict dependency updates to patch releases:
+
+```bash
+GOTOOLCHAIN=local go get -u=patch -t ./...
+```
+
+Go does not automatically migrate dependencies to a different major module path.
+
+For example, migrating from:
+
+```text
+github.com/JohannesKaufmann/html-to-markdown
+```
+
+to:
+
+```text
+github.com/JohannesKaufmann/html-to-markdown/v2
+```
+
+may require manually updating import statements and adapting the source code to breaking API changes.
+
+If a dependency requires a newer Go toolchain than the locally installed version, the update may fail. In that case, select a compatible dependency version or explicitly upgrade the Go toolchain.
+
+### Cleaning Module Dependencies
+
+After updating dependencies, run:
+
+```bash
+GOTOOLCHAIN=local go mod tidy
+```
+
+This command:
+
+- Adds missing module requirements.
+- Removes unnecessary module requirements.
+- Updates direct and indirect dependency declarations.
+- Updates the module checksums stored in `go.sum`.
+
+The project's dependency configuration is maintained in two files:
+
+- `go.mod`: module requirements and minimum Go version.
+- `go.sum`: cryptographic checksums used to authenticate module content.
+
+Both files should be committed to the Git repository.
+
+### Verifying the Project
+
+After updating the Go toolchain and dependencies, perform the following checks:
+
+```bash
+GOTOOLCHAIN=local go mod verify
+GOTOOLCHAIN=local go vet ./...
+GOTOOLCHAIN=local go test ./...
+GOTOOLCHAIN=local go build ./...
+```
+
+Each command serves a different purpose:
+
+| Command | Description |
+|---|---|
+| `go mod verify` | Verifies the integrity of downloaded modules |
+| `go vet ./...` | Performs static analysis of the source code |
+| `go test ./...` | Compiles and executes the project's tests |
+| `go build ./...` | Checks whether the project packages compile successfully |
+
+These commands do not automatically rewrite Go source files. However, project-specific tests may modify files if explicitly programmed to do so.
+
+The first execution after a Go toolchain upgrade may take significantly longer because Go must rebuild its compilation cache.
+
+For more verbose output:
+
+```bash
+go vet -x ./...
+go test -v ./...
+go build -v ./...
+```
+
+Inspect the changes made to the dependency configuration:
+
+```bash
+git diff -- go.mod go.sum
+```
+
+Verify that no tracked Go source files have been modified:
+
+```bash
+git diff HEAD -- '*.go'
+```
+
+### Build & Compiling
+
+Now, build and compile the app:
+
+```
+
+go build -buildvcs=false -o go_blog_admin ./cmd/admin
+
+```
+
+## Maintenance for `RShinyApp`
 
 ### R Package Library
 
