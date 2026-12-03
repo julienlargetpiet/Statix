@@ -675,6 +675,161 @@ Assure that:
 
 or later
 
+## Maintenance
+
+### R Package Library
+
+When deployed as a systemd service, the application uses a dedicated R package library:
+
+```text
+/var/www/Rlibs
+```
+
+This library is configured through the following environment variable in the systemd service:
+
+```ini
+Environment=R_LIBS_USER=/var/www/Rlibs
+```
+
+R searches for packages according to the order returned by:
+
+```r
+.libPaths()
+```
+
+The application-specific library takes precedence over the system-wide R library. If a package is unavailable in the former, R may load it from another library in its search path.
+
+Note that R loads the first matching package, not necessarily the most recent version available across all libraries.
+
+### Updating Dependencies
+
+Before updating packages in production, stop the application's systemd service.
+
+Start a fresh R session using the same library configuration as the application:
+
+```bash
+R_LIBS_USER=/var/www/Rlibs /usr/local/bin/R --vanilla
+```
+
+Check for outdated packages:
+
+```r
+old.packages(
+    lib.loc = "/var/www/Rlibs",
+    repos = "https://cloud.r-project.org"
+)
+```
+
+Update all outdated packages installed in the application library:
+
+```r
+update.packages(
+    lib.loc = "/var/www/Rlibs",
+    repos = "https://cloud.r-project.org",
+    ask = FALSE,
+    Ncpus = 1
+)
+```
+
+The `Ncpus` argument controls the number of packages installed in parallel. Setting it to `1` performs sequential installations.
+
+### Installing All Project Dependencies
+
+The following command installs the project's packages into the dedicated library:
+
+```r
+pkgs <- c(
+    "Rcpp",
+    "s2",
+    "sf",
+    "leaflet",
+    "shiny",
+    "plotly",
+    "data.table",
+    "lubridate",
+    "bslib",
+    "shinymanager",
+    "shinycssloaders",
+    "DT",
+    "shinyjs",
+    "dplyr",
+    "ggplot2",
+    "bsicons"
+)
+
+install.packages(
+    pkgs,
+    lib = "/var/www/Rlibs",
+    repos = "https://cloud.r-project.org",
+    Ncpus = 1
+)
+```
+
+This installs the latest available versions compatible with the installed R version and the system environment.
+
+Required dependencies are also resolved automatically, although dependencies already installed in other accessible libraries may be reused.
+
+### Checking Package Versions
+
+To display the installed version of each project package:
+
+```r
+sapply(pkgs, function(pkg) {
+    as.character(
+        packageVersion(pkg, lib.loc = "/var/www/Rlibs")
+    )
+})
+```
+
+To inspect both the versions and the installation paths resolved by the current R session:
+
+```r
+data.frame(
+    package = pkgs,
+    version = sapply(pkgs, function(pkg) {
+        as.character(packageVersion(pkg))
+    }),
+    path = sapply(pkgs, find.package),
+    row.names = NULL
+)
+```
+
+This is particularly useful when multiple versions of the same package coexist across different R libraries.
+
+### Troubleshooting Package Installation
+
+During bulk package updates, some installations may fail with the following warning:
+
+```text
+installation of package 'package_name' had non-zero exit status
+```
+
+This warning does not identify the underlying error. The actual cause can usually be found earlier in the installation output.
+
+Common causes include:
+
+- Dependency version incompatibilities.
+- Missing system development libraries.
+- Insufficient memory or disk space.
+- Previously loaded package namespaces.
+- Inconsistent package versions across multiple R libraries.
+- Compilation errors.
+
+If a bulk installation fails, start a fresh R session with the appropriate library configuration and attempt to install the failed packages individually.
+
+For example:
+
+```r
+install.packages(
+    "vctrs",
+    lib = "/var/www/Rlibs",
+    repos = "https://cloud.r-project.org"
+)
+```
+
+Then retry the packages depending on it.
+
+
 <p align="center">
   <a href="https://star-history.com/#julienlargetpiet/statix&Date">
     <img src="https://api.star-history.com/svg?repos=julienlargetpiet/statix&type=Date" />
