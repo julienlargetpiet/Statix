@@ -675,7 +675,7 @@ Assure that:
 
 or later
 
-### Maintenance
+## Maintenance
 
 The Go toolchain refers to the collection of tools required to compile, analyze, test and build Go applications, including the compiler, assembler, linker and standard library.
 
