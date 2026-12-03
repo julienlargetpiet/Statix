@@ -660,6 +660,21 @@ Engagement Metrics (Median Read Time)
 Interactive Dashboard
 ```
 
+## Troubleshooting
+
+### `shinymanager`
+
+Assure that:
+
+```
+
+> packageVersion("shinymanager", lib="/var/www/Rlibs")
+[1] ‘1.2.0’
+
+```
+
+or later
+
 <p align="center">
   <a href="https://star-history.com/#julienlargetpiet/statix&Date">
     <img src="https://api.star-history.com/svg?repos=julienlargetpiet/statix&type=Date" />
