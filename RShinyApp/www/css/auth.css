@@ -411,3 +411,40 @@ html[data-theme="dark"] .auth-theme-icon-sun {
         height: 38px;
     }
 }
+
+/* =========================================
+   AUTHENTICATION LOADER
+   ========================================= */
+
+#auth-user_input::after {
+    content: "";
+
+    display: block;
+
+    width: 16px;
+    height: 16px;
+
+    margin: 20px auto 0;
+
+    background: var(--auth-accent);
+
+    visibility: hidden;
+}
+
+
+#auth-user_input.auth-loading::after {
+    visibility: visible;
+
+    animation: auth-loading-square 0.8s infinite linear;
+}
+
+
+@keyframes auth-loading-square {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -382,6 +382,8 @@ ui <- secure_app(
       rel = "stylesheet",
       href = "css/auth.css"
     ),
+    
+    tags$script(src = "js/auth.js"),
 
     # Apply the saved theme immediately.
     tags$script(
@@ -447,3 +449,5 @@ ui <- secure_app(
     )
   )
 )
+
+

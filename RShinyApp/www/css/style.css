@@ -590,7 +590,7 @@ a:hover {
 
 
 /* =========================================
-   THREE-SQUARE LOADER
+   ROTATING SQUARE LOADER
    ========================================= */
 
 .shiny-bound-output.recalculating::after {
@@ -601,35 +601,24 @@ a:hover {
     top: 50%;
     left: 50%;
 
-    width: 10px;
-    height: 10px;
+    width: 18px;
+    height: 18px;
 
     background: var(--accent);
 
-    transform: translate(-26px, -50%);
-
-    box-shadow:
-        18px 0 var(--fg),
-        36px 0 var(--muted);
-
     visibility: visible !important;
 
-    animation: loading-squares 0.9s infinite ease-in-out;
+    animation: loading-square 0.8s infinite linear;
 }
 
 
-@keyframes loading-squares {
-    0%,
-    100% {
-        transform:
-            translate(-26px, -50%)
-            scale(1);
+@keyframes loading-square {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
     }
 
-    50% {
-        transform:
-            translate(-26px, -50%)
-            scale(1.35);
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
     }
 }
 
@@ -655,16 +644,11 @@ a:hover {
 
 
 .kpi-value .shiny-bound-output.recalculating::after {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
 
-    background: var(--accent);
-
-    box-shadow:
-        15px 0 var(--fg),
-        30px 0 var(--muted);
+    box-shadow: none;
 }
-
 
 /* =========================================
    OUTPUT LOADING HEIGHTS
