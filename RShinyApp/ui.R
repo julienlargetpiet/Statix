@@ -314,38 +314,38 @@ ui_app <- tags$html(
 
             tags$section(
                 class = "analytics-section",
-
+            
                 tags$h2(
                     class = "section-title",
                     "Geolocation"
                 ),
-
+            
                 tags$div(
                     class = "analytics-controls",
-
+            
                     tags$div(
                         class = "control",
-
+            
                         tags$label(
                             `for` = "upload_asn_mmdb",
                             "ASN database"
                         ),
-
+            
                         fileInput(
                             "upload_asn_mmdb",
                             label = NULL,
                             accept = ".mmdb"
                         )
                     ),
-
+            
                     tags$div(
                         class = "control",
-
+            
                         tags$label(
                             `for` = "upload_city_mmdb",
                             "City database"
                         ),
-
+            
                         fileInput(
                             "upload_city_mmdb",
                             label = NULL,
@@ -353,15 +353,24 @@ ui_app <- tags$html(
                         )
                     )
                 ),
-
+            
                 tags$div(
                     class = "mmdb-status",
                     uiOutput("mmdb_status")
                 ),
-
+            
+                tags$div(
+                    class = "map-toolbar",
+            
+                    actionButton(
+                        inputId = "update_map",
+                        label = "Update Map"
+                    )
+                ),
+            
                 tags$article(
                     class = "analytics-card analytics-map",
-
+            
                     leaflet::leafletOutput(
                         "map",
                         height = "650px"

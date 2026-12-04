@@ -716,6 +716,58 @@ a:hover {
 }
 
 /* =========================================
+   MAP TOOLBAR
+   ========================================= */
+
+.analytics-app .map-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    margin-bottom: var(--spacing);
+}
+
+/* =========================================
+   MAP UPDATE BUTTON
+   ========================================= */
+
+.analytics-app #update_map {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    padding: 8px 16px;
+
+    color: inherit;
+    background: transparent;
+
+    border: 2px solid currentColor;
+    border-radius: 0;
+
+    box-shadow: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms linear,
+        color 150ms linear,
+        border-color 150ms linear;
+}
+
+.analytics-app #update_map:hover {
+    background: #a5453c;
+    border-color: #a5453c;
+    color: #ffffff;
+}
+
+.analytics-app #update_map:active {
+    transform: translateY(2px);
+}
+
+
+
+
+/* =========================================
    DATATABLE ACTIVE PAGE
    ========================================= */
 

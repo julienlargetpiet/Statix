@@ -1021,49 +1021,41 @@ function(input, output, session) {
   # MAP
   # ============================================================
 
-  output$map <- renderLeaflet({
-  
-      dark <- isTRUE(input$dark_mode)
-  
+ map_data <- reactive({
+
       df <- geo_enriched_data()
-  
-      req(nrow(df) > 0)
-  
+
       df <- df[
           !is.na(lat) &
           !is.na(lon) &
           !is.na(country)
       ]
-  
-      req(nrow(df) > 0)
-  
-  
+
+
       # -----------------------------
       # Missing countries
       # -----------------------------
-  
+
       missing_countries <- country_coords[
-          unique(
-              df[, .(country)]
-          ),
+          unique(df[, .(country)]),
           on = "country"
       ][
           is.na(country_lat) |
           is.na(country_lon),
           country
       ]
-  
+
       cat(
           "\nMISSING COUNTRIES\n",
           paste(missing_countries, collapse = "\n"),
           "\n"
       )
-  
-  
+
+
       # -----------------------------
       # Aggregate by country
       # -----------------------------
-  
+
       df <- df[
           ,
           .(
@@ -1072,101 +1064,158 @@ function(input, output, session) {
           ),
           by = country
       ]
-  
-  
+
+
       df <- country_coords[
           df,
           on = "country"
       ]
-  
-  
+
+
       df <- df[
           !is.na(country_lat) &
           !is.na(country_lon)
       ]
-  
-  
+
+      df
+
+  })
+
+
+  output$map <- renderLeaflet({
+
+      dark <- isTRUE(input$dark_mode)
+
+      df <- map_data()
+
+
+      # -----------------------------
+      # Preserve previous map position
+      # -----------------------------
+
+      zoom <- input$map_zoom
+
+      center <- input$map_center
+
+
+      if (is.null(zoom)) {
+          zoom <- 2
+      }
+
+
+      if (is.null(center)) {
+          center <- list(
+              lng = 0,
+              lat = 20
+          )
+      }
+
+
       # -----------------------------
       # Theme
       # -----------------------------
-  
+
       land_color <- if (dark) {
           "#222222"
       } else {
           "#ffffff"
       }
-  
+
+
       border_color <- if (dark) {
           "#666666"
       } else {
           "#777777"
       }
-  
-  
+
+
       # -----------------------------
-      # Map
+      # World map
       # -----------------------------
-  
-      leaflet(
+
+      map <- leaflet(
           options = leafletOptions(
               minZoom = 1,
-              maxZoom = 6
+              maxZoom = 6,
+              scrollWheelZoom = FALSE,
+              zoomAnimation = FALSE
           )
       ) %>%
-  
-          # LOCAL world map
+
           addPolygons(
               data = world_map,
-  
+
               fillColor = land_color,
               fillOpacity = 1,
-  
+
               color = border_color,
               weight = 0.7,
-  
-              smoothFactor = 0.5
-          ) %>%
-  
-          setView(
-              lng = 0,
-              lat = 20,
-              zoom = 2
-          ) %>%
-  
-          addCircleMarkers(
-              data = df,
-  
-              lng = ~country_lon,
-              lat = ~country_lat,
-  
-              radius = ~pmin(
-                  25,
-                  pmax(
-                      5,
-                      sqrt(hits) * 3
-                  )
-              ),
-  
-              stroke = FALSE,
-  
-              fillColor = "#a5453c",
-              fillOpacity = 0.75,
-  
-              popup = ~paste0(
-                  "<b>Country:</b> ",
-                  country,
-  
-                  "<br><b>Total hits:</b> ",
-                  hits,
-  
-                  "<br><b>Unique IPs:</b> ",
-                  "<span style='color:#a5453c;'>",
-                  unique_ips,
-                  "</span>"
-              )
-          )
-  })
 
+              smoothFactor = 0.5,
+
+              options = pathOptions(
+                  interactive = FALSE
+              )
+          ) %>%
+
+          setView(
+              lng = center$lng,
+              lat = center$lat,
+              zoom = zoom
+          )
+
+
+      # -----------------------------
+      # Traffic markers
+      # -----------------------------
+
+      if (nrow(df) > 0L) {
+
+          map <- map %>%
+
+              addCircleMarkers(
+                  data = df,
+
+                  lng = ~country_lon,
+                  lat = ~country_lat,
+
+                  radius = ~pmin(
+                      25,
+                      pmax(
+                          5,
+                          sqrt(hits) * 3
+                      )
+                  ),
+
+                  stroke = FALSE,
+
+                  fillColor = "#a5453c",
+                  fillOpacity = 0.75,
+
+                  popup = ~paste0(
+                      "<b>Country:</b> ",
+                      country,
+
+                      "<br><b>Total hits:</b> ",
+                      hits,
+
+                      "<br><b>Unique IPs:</b> ",
+                      "<span style='color:#a5453c;'>",
+                      unique_ips,
+                      "</span>"
+                  )
+              )
+
+      }
+
+
+      map
+
+  }) %>%
+      bindEvent(
+          input$update_map,
+          ignoreNULL = FALSE
+      )
 
 }
 
